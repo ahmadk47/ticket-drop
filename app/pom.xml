@@ -20,5 +20,6 @@
         <module>usecase</module>
         <module>dao</module>
         <module>service</module>
+        <module>controller</module>
     </modules>
 </project>
