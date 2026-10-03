@@ -17,5 +17,6 @@
     <modules>
         <module>core</module>
         <module>app-test</module>
+        <module>usecase</module>
     </modules>
 </project>
