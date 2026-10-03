@@ -18,5 +18,6 @@
         <module>core</module>
         <module>app-test</module>
         <module>usecase</module>
+        <module>dao</module>
     </modules>
 </project>

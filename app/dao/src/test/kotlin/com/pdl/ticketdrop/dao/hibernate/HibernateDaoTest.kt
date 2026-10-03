@@ -1,0 +1,25 @@
+package com.pdl.ticketdrop.dao.hibernate
+
+import com.pdl.ticketdrop.dao.hibernate.event.EventEntityMapper
+import com.pdl.ticketdrop.dao.hibernate.event.EventHibernateDao
+import com.pdl.ticketdrop.dao.hibernate.eventprice.EventPriceEntityMapper
+import com.pdl.ticketdrop.dao.hibernate.eventprice.EventPriceHibernateDao
+import com.pdl.ticketdrop.dao.hibernate.order.OrderEntityMapper
+import com.pdl.ticketdrop.dao.hibernate.order.OrderHibernateDao
+import com.pdl.ticketdrop.dao.hibernate.seat.EventSeatEntityMapper
+import com.pdl.ticketdrop.dao.hibernate.seat.EventSeatHibernateDao
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
+import org.springframework.context.annotation.Import
+
+/** Shared setup so every DAO test reuses one Spring context and one Postgres container. */
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import(
+    PostgresTestConfig::class,
+    EventHibernateDao::class, EventEntityMapper::class,
+    EventSeatHibernateDao::class, EventSeatEntityMapper::class,
+    EventPriceHibernateDao::class, EventPriceEntityMapper::class,
+    OrderHibernateDao::class, OrderEntityMapper::class,
+)
+abstract class HibernateDaoTest
