@@ -10,6 +10,8 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>entities</module>
+        <module>liquibase</module>
         <module>app</module>
     </modules>
 

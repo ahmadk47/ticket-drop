@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ticketdrop-postgres
+    environment:
+      POSTGRES_DB: ticketdrop
+      POSTGRES_USER: ticketdrop
+      POSTGRES_PASSWORD: ticketdrop
+    ports:
+      - "5433:5432"
+    volumes:
+      - ticketdrop-pg:/var/lib/postgresql/data
+
+volumes:
+  ticketdrop-pg:
