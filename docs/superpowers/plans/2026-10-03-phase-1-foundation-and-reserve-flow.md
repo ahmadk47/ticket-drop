@@ -29,7 +29,7 @@ Later phases (separate plans): 2 integration (Camel), 3 Angular UI, 4 integratio
 ```
 pom.xml                                            root aggregator, BOMs, plugin config
 docker-compose.yml                                 local postgres
-README.md                                          replace GitLab template
+README.md                                          replace placeholder README
 entities/pom.xml
 entities/src/main/kotlin/.../entities/
     VenueSectionEntity.kt  SeatEntity.kt  EventEntity.kt  EventPriceEntity.kt
@@ -449,7 +449,7 @@ git commit -m "feat(launcher): wire spring boot app with end-to-end reservation 
 ### Task 9: Run locally, README, push
 
 **Files:**
-- Modify: `README.md` (replace GitLab template)
+- Modify: `README.md` (replace placeholder README)
 
 - [ ] **Step 1: Manual run against docker-compose Postgres**
 
@@ -522,7 +522,7 @@ Tests need Docker (Testcontainers).
 
 ```bash
 git add README.md
-git commit -m "docs: replace gitlab template readme"
+git commit -m "docs: replace placeholder readme"
 git push origin master
 ```
 

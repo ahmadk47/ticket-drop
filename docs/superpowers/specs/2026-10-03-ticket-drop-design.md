@@ -15,7 +15,7 @@ Learning POC covering the 2026 performance goals in a single project:
 | Refactoring (Fowler ch. 1–4) | `pricing/` module + `REFACTORING.md` |
 | Angular fundamentals | `ui/` |
 | Kotlin fundamentals | all backend modules |
-| Build and distribute artifacts | Jib images, `-bin.tar.gz`, GitLab package/container registry |
+| Build and distribute artifacts | Jib images, `-bin.tar.gz`, GitHub Packages / container registry |
 | Integration tests + K6 | `integration-tests/`, `k6/` |
 | Head First design patterns | applied across modules + `PATTERNS.md` |
 
@@ -227,9 +227,9 @@ Scenarios:
 - `liquibase`: Jib image.
 - `ui`: nginx Docker image.
 - `payment-mock`: executable jar.
-- `mvn deploy` → GitLab project Maven package registry; images → GitLab container registry.
+- `mvn deploy` → GitHub Packages (Maven); images → GitHub Container Registry (ghcr.io).
 - Versioning via `${revision}`.
-- `.gitlab-ci.yml`: build → test → package → deploy (minimal).
+- GitHub Actions workflow: build → test → package → deploy (minimal).
 
 ## 11. Refactoring (`pricing/`)
 
