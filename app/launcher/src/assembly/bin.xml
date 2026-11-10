@@ -1,0 +1,27 @@
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.2.0 https://maven.apache.org/xsd/assembly-2.2.0.xsd">
+    <id>bin</id>
+    <formats>
+        <format>tar.gz</format>
+    </formats>
+    <baseDirectory>ticket-drop-${revision}</baseDirectory>
+    <files>
+        <file>
+            <source>${project.build.directory}/${project.build.finalName}.jar</source>
+            <destName>ticket-drop.jar</destName>
+        </file>
+        <file>
+            <source>src/dist/start.sh</source>
+            <fileMode>0755</fileMode>
+        </file>
+        <file>
+            <source>src/main/resources/application.yml</source>
+            <outputDirectory>config</outputDirectory>
+        </file>
+        <file>
+            <source>src/main/resources/application-https.yml</source>
+            <outputDirectory>config</outputDirectory>
+        </file>
+    </files>
+</assembly>

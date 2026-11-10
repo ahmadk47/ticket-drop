@@ -25,6 +25,14 @@ java -jar app/launcher/target/launcher-1.0-SNAPSHOT.jar --spring.profiles.active
 
 Dev users: `admin` / `admin-pass`, `customer1` and `customer2` / `customer-pass`. Tests need Docker (Testcontainers).
 
+## Artifacts
+
+```bash
+mvn clean package                                                     # app/launcher/target/ticket-drop-<v>-bin.tar.gz (jar + start.sh + config/)
+mvn install -DskipTests && mvn -pl app/launcher,liquibase,payment-mock jib:dockerBuild   # local Docker images
+git tag v1.0.0 && git push --tags                                     # CI publishes jars + ghcr.io images
+```
+
 ## Front end
 
 ```bash
