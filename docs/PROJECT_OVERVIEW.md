@@ -131,7 +131,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 130 tests p
 ### Phase 5 — Quality and delivery
 
 - [ ] `integration-tests` module (Testcontainers: Postgres, Artemis, SFTP; WireMock over HTTPS), incl. retry, DLQ, auth and CORS scenarios
-- [ ] K6: `drop.js`, `checkout.js`, `oversell_check.sql`
+- [x] K6: `drop.js` (4.5k req/s, p95 126 ms, 0 oversells), `checkout.js`, `oversell_check.sql` — see `k6/README.md`
 - [ ] `pricing` refactoring module + `REFACTORING.md`
 - [ ] Jib images, bin tarball, GitHub Packages / ghcr.io, GitHub Actions workflow
 - [ ] `PATTERNS.md`
