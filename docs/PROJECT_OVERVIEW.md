@@ -26,7 +26,7 @@ Around that core, other systems talk to us through different channels: venues up
 | Technology / goal | Where it shows up |
 |---|---|
 | Apache Camel | every integration route (Phase 3) |
-| Message queues: ActiveMQ Artemis, SEDA, direct | payment buffer, payment results, seat events, DLQ (Phase 3) |
+| Message queues: Artemis (JMS), SEDA, direct | payment buffer, payment results, seat events, DLQ (Phase 3) |
 | SFTP | venue seating maps in, attendance lists out (Phase 3) |
 | Dispatcher | one component routes every inbound message type to its handler (Phase 3) |
 | Multithreading | dispatcher thread pools, SEDA consumers, parallel e-tickets, oversell race test (Phases 1, 3) |
@@ -75,7 +75,7 @@ Phase 2 plan: [part 1](superpowers/plans/2026-11-10-phase-2-security-part-1.md) 
 |---|---|---|
 | 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | done |
 | 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | done |
-| 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | in progress (3a: payments) |
+| 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | 3a payments done; 3b next |
 | 4 Angular | login, seat map, checkout, admin page | not started |
 | 5 Quality + delivery | integration tests, K6, pricing refactor, artifacts + CI, patterns doc | not started |
 
@@ -110,7 +110,8 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 113 tests p
 
 - [x] `integration/` parent, `integration-common` (Camel error handler with redelivery, DLQ, `integration_log`)
 - [x] `integration-dispatcher`: typed messages, handler registry, `payments` and `imports` thread pools, retry policies
-- [ ] Artemis + SFTP + payment mock in docker-compose; payment mock serves HTTPS from its own JKS
+- [x] Artemis in docker-compose + payment mock (HTTPS from its own JKS, declines `customer2`)
+- [ ] SFTP server in docker-compose (Phase 3b)
 - [x] Payment: `POST /orders/{id}/payment` → `seda:payments` → HTTPS (truststore) → result on ActiveMQ → dispatcher → confirm / fail
 - [x] Parallel e-ticket generation and file export
 - [x] Seat events on an Artemis topic
@@ -136,7 +137,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 113 tests p
 
 ### Next up
 
-Phase 3a Task 9 (local run with Artemis and the HTTPS payment mock).
+Phase 3b: hold-expiry timer, SFTP venue import / attendance export, promo-code CSV, admin endpoints.
 
 ---
 

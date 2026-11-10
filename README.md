@@ -13,11 +13,12 @@ Design: [docs/superpowers/specs/2026-10-03-ticket-drop-design.md](docs/superpowe
 scripts/generate-keystores.sh          # once: JKS keystores + random passwords (gitignored)
 source config/keystores/keystores.env
 mvn clean install
-docker compose up -d postgres
+docker compose up -d postgres artemis
 SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/ticketdrop \
 SPRING_DATASOURCE_USERNAME=ticketdrop SPRING_DATASOURCE_PASSWORD=ticketdrop \
 SPRING_LIQUIBASE_CONTEXTS=dev \
 java -jar liquibase/target/liquibase-1.0-SNAPSHOT-exec.jar
+java -jar payment-mock/target/payment-mock-1.0-SNAPSHOT.jar                            # https://localhost:9443 (payment provider mock)
 java -jar app/launcher/target/launcher-1.0-SNAPSHOT.jar                                # http://localhost:8090
 java -jar app/launcher/target/launcher-1.0-SNAPSHOT.jar --spring.profiles.active=https # https://localhost:8443
 ```
@@ -32,5 +33,8 @@ TOKEN=$(curl -s -X POST localhost:8090/auth/login -H 'Content-Type: application/
 curl -s localhost:8090/events
 curl -s -X POST localhost:8090/events/1/reservations -H "Authorization: Bearer $TOKEN" \
      -H 'Content-Type: application/json' -d '{"seatIds":[100,101]}'
-curl -s localhost:8090/orders/1 -H "Authorization: Bearer $TOKEN"
+curl -s -X POST localhost:8090/orders/1/payment -H "Authorization: Bearer $TOKEN"   # 202, result arrives via Artemis
+curl -s localhost:8090/orders/1 -H "Authorization: Bearer $TOKEN"                  # PAID after 1-3 s
 ```
+
+The payment mock always declines `customer2`. Stop the mock to see transport retries: the order fails after 4 attempts and `TD_INTEGRATION_LOG` records them.

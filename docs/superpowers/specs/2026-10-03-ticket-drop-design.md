@@ -182,12 +182,15 @@ UPDATE TD_EVENT_SEAT
 ## 7. Integration (Camel, queues, dispatcher, threads, retry)
 
 ### 7.1 Queues
+
+Camel's JMS component over Spring Boot's Artemis connection factory (`jms:` endpoints).
+
 | Queue / endpoint | Type | Use |
 |---|---|---|
 | `seda:payments?concurrentConsumers=10&size=1000` | in-memory | buffer payment requests |
-| `activemq:queue:payments.results` | Artemis | payment results from the mock |
-| `activemq:topic:seat.events` | Artemis | seat held / released / sold, event sold out |
-| `activemq:queue:dlq` | Artemis | messages that failed after all retries |
+| `jms:queue:payments.results` | Artemis | payment results from the mock |
+| `jms:topic:seat.events` | Artemis | seat held / released / sold, event sold out |
+| `jms:queue:dlq` | Artemis | messages that failed after all retries |
 | `direct:*` | sync | internal steps inside one route chain |
 
 ### 7.2 Dispatcher (`integration-dispatcher`)
@@ -223,11 +226,11 @@ UPDATE TD_EVENT_SEAT
 1. `POST /orders/{id}/payment {promoCode?}` (CUSTOMER, own order) → `PayOrderUseCase` → `PaymentPort.requestPayment`
    → `seda:payments` → HTTPS POST to payment-mock (truststore JKS) with transport retry → `202`.
    Retries exhausted → `PaymentFailedMessage` → dispatcher.
-2. Mock waits 1–3 s, publishes `{orderId, status, paymentRef}` to `activemq:queue:payments.results`.
+2. Mock waits 1–3 s, publishes `{orderId, status, paymentRef}` to `jms:queue:payments.results`.
 3. Consumer route → `dispatcher.dispatch(PaymentResultMessage)` → `PaymentResultHandler` (`payments` pool):
    - PAID → `ConfirmPurchaseUseCase`: seats SOLD, order PAID, e-tickets generated in parallel and written via `TicketExportPort`.
    - FAILED → `FailPurchaseUseCase`: seats FREE, order FAILED.
-   - Either way `SeatEventPort` publishes to `activemq:topic:seat.events`.
+   - Either way `SeatEventPort` publishes to `jms:topic:seat.events`.
 
 **Venue onboarding (SFTP)**: `sftp://…/venues/inbound?move=.done&moveFailed=.error` → CSV → `VenueSeatingMapMessage`
 → dispatcher (`imports`) → `VenueImportUseCase`. On event close: attendance CSV → `sftp://…/venues/outbound`.
