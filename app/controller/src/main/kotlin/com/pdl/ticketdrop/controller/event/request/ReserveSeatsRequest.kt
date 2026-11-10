@@ -1,6 +1,4 @@
 package com.pdl.ticketdrop.controller.event.request
 
-data class ReserveSeatsRequest(
-    val seatIds: List<Long> = emptyList(),
-    val customerRef: String = "",
-)
+/** The customer is the authenticated caller; it is not part of the payload. */
+data class ReserveSeatsRequest(val seatIds: List<Long> = emptyList())

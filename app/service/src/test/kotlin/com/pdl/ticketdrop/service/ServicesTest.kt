@@ -55,6 +55,6 @@ class ServicesTest {
     fun `reservation then order lookup`() {
         val res = reservationService.reserve(ReserveSeatsUseCaseReq(1, listOf(1), "alice"))
 
-        assertThat(orderService.getOrder(res.orderId).status).isEqualTo(OrderStatus.PENDING_PAYMENT)
+        assertThat(orderService.getOrder(res.orderId, "alice").status).isEqualTo(OrderStatus.PENDING_PAYMENT)
     }
 }

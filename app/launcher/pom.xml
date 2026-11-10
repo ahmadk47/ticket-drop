@@ -21,6 +21,15 @@
             <groupId>com.pdl.ticketdrop.app</groupId>
             <artifactId>dao</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.pdl.ticketdrop.app</groupId>
+            <artifactId>security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.pdl.ticketdrop.app</groupId>
+            <artifactId>app-test</artifactId>
+            <scope>test</scope>
+        </dependency>
 
         <dependency>
             <groupId>com.pdl.ticketdrop</groupId>

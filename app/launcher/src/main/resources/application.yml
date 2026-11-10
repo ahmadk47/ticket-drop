@@ -19,3 +19,12 @@ spring:
 
 ticketdrop:
   hold-ttl: PT5M
+  jwt:
+    keystore-path: ${JWT_KEYSTORE_PATH:config/keystores/ticketdrop-jwt.jks}
+    keystore-password: ${JWT_KEYSTORE_PASSWORD}
+    key-alias: jwt
+    key-password: ${JWT_KEY_PASSWORD}
+    issuer: ticket-drop
+    ttl: PT30M
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}

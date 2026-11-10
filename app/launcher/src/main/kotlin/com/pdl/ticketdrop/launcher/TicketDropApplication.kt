@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories
         "com.pdl.ticketdrop.formatter",
         "com.pdl.ticketdrop.service",
         "com.pdl.ticketdrop.dao",
+        "com.pdl.ticketdrop.security",
     ],
 )
 @EnableJpaRepositories("com.pdl.ticketdrop.dao.hibernate.repository")

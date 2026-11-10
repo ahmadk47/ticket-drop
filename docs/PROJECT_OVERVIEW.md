@@ -74,7 +74,7 @@ Phase 2 plan: [part 1](superpowers/plans/2026-11-10-phase-2-security-part-1.md) 
 | Phase | What it delivers | State |
 |---|---|---|
 | 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | done |
-| 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | 3 of 5 tasks done |
+| 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | 4 of 5 tasks done |
 | 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | not started |
 | 4 Angular | login, seat map, checkout, admin page | not started |
 | 5 Quality + delivery | integration tests, K6, pricing refactor, artifacts + CI, patterns doc | not started |
@@ -83,7 +83,7 @@ Each phase gets its own detailed plan when it starts.
 
 ### Phase 1 — Foundation
 
-Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 57 tests pass; every commit builds on its own; the app runs locally.
+Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 68 tests pass; every commit builds on its own; the app runs locally.
 
 - [x] Maven skeleton and core contracts — `5ebb71b`
 - [x] In-memory fake DAOs for unit tests — `83afdf9`
@@ -99,12 +99,12 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 57 tests pa
 
 - [x] `app_user` table + dev users (admin, customers) with BCrypt passwords
 - [ ] `scripts/generate-keystores.sh`: JWT key pair, backend TLS cert, payment-mock cert, truststore (all JKS, never committed)
-- [ ] `POST /auth/login` issuing RS256 JWTs signed with the JKS key
-- [ ] Spring Security resource server: public browsing, `CUSTOMER` for reserve/pay/orders, `ADMIN` for `/admin/**`
-- [ ] Orders tied to the logged-in user; customers only see their own orders
+- [x] `POST /auth/login` issuing RS256 JWTs signed with the JKS key
+- [x] Spring Security resource server: public browsing, `CUSTOMER` for reserve/pay/orders, `ADMIN` for `/admin/**`
+- [x] Orders tied to the logged-in user; customers only see their own orders
 - [x] CORS for `http://localhost:4200`
 - [ ] Optional `https` profile (backend TLS on 8443 from JKS)
-- [ ] Security tests: 401 / 403, ownership, CORS preflight
+- [x] Security tests: 401 / 403, ownership, CORS preflight
 
 ### Phase 3 — Integration
 
@@ -136,7 +136,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 57 tests pa
 
 ### Next up
 
-Phase 2 Task 4 (login endpoint, caller-owned orders, secured launcher).
+Phase 2 Task 5 (keystore script, `https` profile, local run, README).
 
 ---
 

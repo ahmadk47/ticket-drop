@@ -1,5 +1,6 @@
 package com.pdl.ticketdrop.controller.exception
 
+import com.pdl.ticketdrop.exception.InvalidCredentialsException
 import com.pdl.ticketdrop.exception.NotFoundException
 import com.pdl.ticketdrop.exception.SaleNotOpenException
 import com.pdl.ticketdrop.exception.SeatUnavailableException
@@ -15,6 +16,9 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler(ValidationException::class)
     fun handleValidation(e: ValidationException) = problem(HttpStatus.BAD_REQUEST, e)
+
+    @ExceptionHandler(InvalidCredentialsException::class)
+    fun handleInvalidCredentials(e: InvalidCredentialsException) = problem(HttpStatus.UNAUTHORIZED, e)
 
     @ExceptionHandler(NotFoundException::class)
     fun handleNotFound(e: NotFoundException) = problem(HttpStatus.NOT_FOUND, e)

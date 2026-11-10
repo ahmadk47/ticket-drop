@@ -8,60 +8,54 @@ import com.pdl.ticketdrop.usecase.reservation.request.ReserveSeatsUseCaseReq
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.web.client.TestRestTemplate
-import org.springframework.context.annotation.Import
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.jdbc.core.JdbcTemplate
 import java.util.concurrent.Callable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = [
-        "spring.liquibase.enabled=true",
-        "spring.liquibase.change-log=classpath:db/changelog/db.changelog-master.yaml",
-        "spring.liquibase.contexts=dev",
-    ],
-)
-@Import(PostgresTestConfig::class)
 class ReservationFlowTest(
-    @Autowired private val rest: TestRestTemplate,
     @Autowired private val reservationService: ReservationService,
     @Autowired private val eventService: EventService,
     @Autowired private val jdbc: JdbcTemplate,
-) {
+) : LauncherIntegrationTest() {
+
+    private fun reserve(token: String, vararg seatIds: Long) = rest.exchange(
+        "/events/1/reservations", HttpMethod.POST, withToken(token, mapOf("seatIds" to seatIds.toList())), Map::class.java,
+    )
 
     @Test
-    fun `reserve then read the pending order over http`() {
-        val reserve = rest.postForEntity(
-            "/events/1/reservations",
-            mapOf("seatIds" to listOf(10, 11), "customerRef" to "alice"),
-            Map::class.java,
-        )
+    fun `logged-in customer reserves and reads the pending order`() {
+        val token = login("customer1", CUSTOMER_PASSWORD)
+
+        val reserve = reserve(token, 10, 11)
         assertThat(reserve.statusCode).isEqualTo(HttpStatus.CREATED)
         val orderId = (reserve.body!!["orderId"] as Number).toLong()
 
-        val order = rest.getForEntity("/orders/$orderId", Map::class.java)
+        val order = rest.exchange("/orders/$orderId", HttpMethod.GET, withToken(token), Map::class.java)
         assertThat(order.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(order.body!!["status"]).isEqualTo("PENDING_PAYMENT")
+        assertThat(order.body!!["customerRef"]).isEqualTo("customer1")
         assertThat((order.body!!["totalAmount"] as Number).toDouble()).isEqualTo(300.0)
+        assertThat(eventService.getSeats(1).single { it.id == 10L }.status).isEqualTo(SeatStatus.HELD)
+    }
 
-        val seats = eventService.getSeats(1).associateBy { it.id }
-        assertThat(seats.getValue(10).status).isEqualTo(SeatStatus.HELD)
+    @Test
+    fun `another customer cannot read the order`() {
+        val orderId = (reserve(login("customer1", CUSTOMER_PASSWORD), 40).body!!["orderId"] as Number).toLong()
+
+        val other = rest.exchange("/orders/$orderId", HttpMethod.GET, withToken(login("customer2", CUSTOMER_PASSWORD)), Map::class.java)
+
+        assertThat(other.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
     }
 
     @Test
     fun `reserving a taken seat returns 409 and leaves no orphan order`() {
-        rest.postForEntity("/events/1/reservations", mapOf("seatIds" to listOf(20), "customerRef" to "alice"), Map::class.java)
+        reserve(login("customer1", CUSTOMER_PASSWORD), 20)
         val ordersBefore = jdbc.queryForObject("select count(*) from customer_order", Long::class.java)
 
-        val conflict = rest.postForEntity(
-            "/events/1/reservations",
-            mapOf("seatIds" to listOf(21, 20), "customerRef" to "bob"),
-            Map::class.java,
-        )
+        val conflict = reserve(login("customer2", CUSTOMER_PASSWORD), 21, 20)
 
         assertThat(conflict.statusCode).isEqualTo(HttpStatus.CONFLICT)
         assertThat(conflict.body!!["seatIds"]).isEqualTo(listOf(20))
@@ -96,14 +90,9 @@ class ReservationFlowTest(
     }
 
     @Test
-    fun `lists seeded event and its seats over http`() {
-        val events = rest.getForEntity("/events", List::class.java)
-        assertThat(events.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(events.body).isNotEmpty
-
-        val seats = rest.getForEntity("/events/1/seats", List::class.java)
-        assertThat(seats.body).hasSize(400)
-
+    fun `event browsing is public`() {
+        assertThat(rest.getForEntity("/events", List::class.java).statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(rest.getForEntity("/events/1/seats", List::class.java).body).hasSize(400)
         assertThat(rest.getForEntity("/events/999", Map::class.java).statusCode).isEqualTo(HttpStatus.NOT_FOUND)
     }
 }

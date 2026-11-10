@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import java.security.Principal
 
 @RestController
 @RequestMapping("/events")
@@ -43,8 +44,12 @@ class EventController(
 
     @PostMapping("/{eventId}/reservations")
     @ResponseStatus(HttpStatus.CREATED)
-    fun reserveSeats(@PathVariable eventId: Long, @RequestBody request: ReserveSeatsRequest): ReservationResponse {
-        val res = reservationService.reserve(reserveSeatsRequestFormatter.format(eventId, request))
+    fun reserveSeats(
+        @PathVariable eventId: Long,
+        @RequestBody request: ReserveSeatsRequest,
+        principal: Principal,
+    ): ReservationResponse {
+        val res = reservationService.reserve(reserveSeatsRequestFormatter.format(eventId, request, principal.name))
         return reservationResponseFormatter.format(res)
     }
 }

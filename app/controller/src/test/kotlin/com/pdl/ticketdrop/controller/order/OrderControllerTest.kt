@@ -13,16 +13,18 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import org.springframework.test.web.servlet.get
 import java.math.BigDecimal
+import java.security.Principal
 import java.time.Instant
 
 class OrderControllerTest {
 
     private val orderService = mockk<OrderService>()
     private val mockMvc = standaloneMockMvc(OrderController(orderService, OrderResponseFormatter()))
+    private val alice = Principal { "alice" }
 
     @Test
     fun `returns order with seat ids`() {
-        every { orderService.getOrder(42) } returns OrderDto(
+        every { orderService.getOrder(42, "alice") } returns OrderDto(
             id = 42,
             eventId = 1,
             customerRef = "alice",
@@ -32,7 +34,7 @@ class OrderControllerTest {
             createdAt = Instant.parse("2026-11-01T10:00:00Z"),
         )
 
-        mockMvc.get("/orders/42").andExpect {
+        mockMvc.get("/orders/42") { principal = alice }.andExpect {
             status { isOk() }
             jsonPath("$.id") { value(42) }
             jsonPath("$.status") { value("PENDING_PAYMENT") }
@@ -43,8 +45,8 @@ class OrderControllerTest {
 
     @Test
     fun `returns 404 for unknown order`() {
-        every { orderService.getOrder(5) } throws NotFoundException("Order 5 not found")
+        every { orderService.getOrder(5, "alice") } throws NotFoundException("Order 5 not found")
 
-        mockMvc.get("/orders/5").andExpect { status { isNotFound() } }
+        mockMvc.get("/orders/5") { principal = alice }.andExpect { status { isNotFound() } }
     }
 }

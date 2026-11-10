@@ -50,7 +50,7 @@ class EventUseCasesTest {
 
     @Test
     fun `get order fails with not found for unknown id`() {
-        assertThatThrownBy { GetOrderUseCaseImpl(FakeOrderDao()).execute(GetOrderUseCaseReq(5)) }
+        assertThatThrownBy { GetOrderUseCaseImpl(FakeOrderDao()).execute(GetOrderUseCaseReq(5, "alice")) }
             .isInstanceOf(NotFoundException::class.java)
             .hasMessage("Order 5 not found")
     }

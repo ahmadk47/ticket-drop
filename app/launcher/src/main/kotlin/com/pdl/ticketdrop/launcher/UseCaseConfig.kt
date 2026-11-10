@@ -4,6 +4,11 @@ import com.pdl.ticketdrop.dao.EventDao
 import com.pdl.ticketdrop.dao.EventPriceDao
 import com.pdl.ticketdrop.dao.EventSeatDao
 import com.pdl.ticketdrop.dao.OrderDao
+import com.pdl.ticketdrop.dao.UserDao
+import com.pdl.ticketdrop.port.PasswordVerifierPort
+import com.pdl.ticketdrop.port.TokenIssuerPort
+import com.pdl.ticketdrop.usecase.auth.LoginUseCase
+import com.pdl.ticketdrop.usecase.auth.LoginUseCaseImpl
 import com.pdl.ticketdrop.usecase.event.GetEventSeatsUseCase
 import com.pdl.ticketdrop.usecase.event.GetEventSeatsUseCaseImpl
 import com.pdl.ticketdrop.usecase.event.GetEventUseCase
@@ -49,4 +54,11 @@ class UseCaseConfig {
         clock: Clock,
         @Value("\${ticketdrop.hold-ttl:PT5M}") holdTtl: Duration,
     ): ReserveSeatsUseCase = ReserveSeatsUseCaseImpl(eventDao, eventSeatDao, eventPriceDao, orderDao, clock, holdTtl)
+
+    @Bean
+    fun loginUseCase(
+        userDao: UserDao,
+        passwordVerifier: PasswordVerifierPort,
+        tokenIssuer: TokenIssuerPort,
+    ): LoginUseCase = LoginUseCaseImpl(userDao, passwordVerifier, tokenIssuer)
 }
