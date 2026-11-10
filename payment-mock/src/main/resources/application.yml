@@ -1,0 +1,18 @@
+server:
+  port: ${PAYMENT_MOCK_PORT:9443}
+  ssl:
+    enabled: true
+    key-store: ${PAYMENT_MOCK_KEYSTORE_PATH}
+    key-store-type: JKS
+    key-store-password: ${PAYMENT_MOCK_KEYSTORE_PASSWORD}
+    key-alias: payment-mock
+    key-password: ${PAYMENT_MOCK_KEY_PASSWORD}
+
+spring:
+  application:
+    name: payment-mock
+  artemis:
+    mode: native
+    broker-url: ${ARTEMIS_URL:tcp://localhost:61616}
+    user: ${ARTEMIS_USER:artemis}
+    password: ${ARTEMIS_PASSWORD:artemis}
