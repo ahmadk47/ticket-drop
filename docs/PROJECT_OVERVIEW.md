@@ -65,6 +65,7 @@ The oversell guard is a single atomic SQL statement: `UPDATE event_seat SET stat
 
 Full design: [`superpowers/specs/2026-10-03-ticket-drop-design.md`](superpowers/specs/2026-10-03-ticket-drop-design.md)
 Phase 1 plan: [`superpowers/plans/2026-10-03-phase-1-foundation-and-reserve-flow.md`](superpowers/plans/2026-10-03-phase-1-foundation-and-reserve-flow.md)
+Phase 2 plan: [part 1](superpowers/plans/2026-11-10-phase-2-security-part-1.md) (users, login) · [part 2](superpowers/plans/2026-11-10-phase-2-security-part-2.md) (security module) · [part 3](superpowers/plans/2026-11-10-phase-2-security-part-3.md) (wiring, keystores, https)
 
 ---
 
@@ -135,7 +136,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 41 tests pa
 
 ### Next up
 
-Write the Phase 2 (Security) plan.
+Phase 2 Task 1 (users: schema, entity, DAO).
 
 ---
 
