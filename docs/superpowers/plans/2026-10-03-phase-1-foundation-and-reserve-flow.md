@@ -4,77 +4,60 @@
 
 **Goal:** A runnable Kotlin/Spring Boot backend with a Liquibase-managed PostgreSQL schema that lists events and seats, reserves seats without overselling, and returns order status over REST.
 
-**Architecture:** Maven multi-module (root aggregator with `${revision}`), grouping parent `app/` (packaging pom). Strict flow `controller → service → usecase → core ports ← dao`. Use cases are plain Kotlin classes wired in `launcher`; services are Spring `@Service` beans owning the transaction boundary. Oversell guard is an atomic conditional `UPDATE ... WHERE status = 'FREE'`.
+**Architecture:** Maven multi-module (root aggregator with `${revision}`), grouping parent `app/` (packaging pom). Strict flow `controller → service → usecase → core ← dao`. Package layout per spec §3. Use case implementations are plain Kotlin classes wired in `launcher`; service implementations are Spring `@Service` beans owning the transaction boundary. Oversell guard is an atomic conditional `UPDATE ... WHERE status = 'FREE'`.
 
 **Tech Stack:** Kotlin 2.2.21, Java 17, Spring Boot 3.5.16, Spring Data JPA / Hibernate 6, PostgreSQL 16, Liquibase (formatted SQL), JUnit 5, AssertJ, MockK 1.14.2, Testcontainers, Maven 3.8+.
 
 Spec: `docs/superpowers/specs/2026-10-03-ticket-drop-design.md`
 
-Later phases (separate plans): 2 integration (Camel), 3 Angular UI, 4 integration tests + K6 + pricing refactoring + artifacts/CI.
+Later phases get their own plans when they start: 2 Security (JWT + JKS, roles, CORS, `https` profile), 3 Integration (Camel, queues, dispatcher, multithreading, retry, SFTP), 4 Angular, 5 integration tests + K6 + pricing refactor + artifacts/CI. Roadmap: `docs/PROJECT_OVERVIEW.md`.
 
 ## Global Constraints
 
-- Base package: `com.pdl.ticketdrop`; groupId `com.pdl.ticketdrop`; version `${revision}` = `1.0-SNAPSHOT`.
+- Base package and groupId: `com.pdl.ticketdrop`; version `${revision}` = `1.0-SNAPSHOT`.
 - All backend code is Kotlin; sources in `src/main/kotlin`, tests in `src/test/kotlin`.
-- No model module. No auth.
+- No model module. No auth in Phase 1: `customerRef` is client-supplied; Phase 2 replaces it with the logged-in user and updates `ReservationFlowTest` to log in first.
 - Dependency rule: `controller → service → usecase → core ← dao`. `usecase` and `core` have no Spring dependency.
+- Package layout follows spec §3 — one class per responsibility, one package per feature.
 - Hold TTL: 5 minutes (`ticketdrop.hold-ttl: PT5M`). Max 6 seats per order.
 - Backend port `8090` (8080 is taken locally). Local Postgres on host port `5433`.
 - Schema changes only through Liquibase changesets; Hibernate `ddl-auto: validate`.
-- Files under 500 lines. Commit after every task. No `Co-Authored-By` trailer.
+- Files under 500 lines. No `Co-Authored-By` trailer. Conventional commit prefixes (`feat|fix|docs|style|refactor|perf|test|chore|bug`).
+- No company names, packages, emails or internal paths anywhere in the repo.
+- **Never push without the user's go-ahead.** Commit locally, update `docs/PROJECT_OVERVIEW.md` in the same commit, pause for review after every task.
+- Always build through the reactor (`mvn -pl <module> -am ...`); never rely on module jars in `~/.m2`.
 - Run all Maven commands from the repo root.
 
-## File Structure
+## Structure Conventions
 
-```
-pom.xml                                            root aggregator, BOMs, plugin config
-docker-compose.yml                                 local postgres
-README.md                                          replace placeholder README
-entities/pom.xml
-entities/src/main/kotlin/.../entities/
-    VenueSectionEntity.kt  SeatEntity.kt  EventEntity.kt  EventPriceEntity.kt
-    EventSeatEntity.kt  CustomerOrderEntity.kt  OrderItemEntity.kt
-liquibase/pom.xml
-liquibase/src/main/kotlin/.../liquibase/LiquibaseMigratorApplication.kt
-liquibase/src/main/resources/db/changelog/
-    db.changelog-master.yaml  001-schema.sql  100-dev-seed.sql
-app/pom.xml
-app/core/      domain/ (Event.kt, EventSeat.kt, Order.kt, Price.kt)
-               dao/ (EventDao.kt, EventSeatDao.kt, EventPriceDao.kt, OrderDao.kt)
-               exception/TicketDropException.kt
-               validation/Validator.kt
-app/app-test/  FakeEventDao.kt FakeEventSeatDao.kt FakeEventPriceDao.kt FakeOrderDao.kt
-app/usecase/   event/ (ListEventsUseCase.kt, GetEventUseCase.kt, GetEventSeatsUseCase.kt)
-               reservation/ (ReserveSeatsCommand.kt, ReserveSeatsCommandValidator.kt, ReserveSeatsUseCase.kt)
-               order/GetOrderUseCase.kt
-app/service/   EventService.kt ReservationService.kt OrderService.kt
-app/dao/       repository/ (EventJpaRepository.kt, EventSeatJpaRepository.kt,
-                            EventPriceJpaRepository.kt, CustomerOrderJpaRepository.kt)
-               Mappers.kt JpaEventDao.kt JpaEventSeatDao.kt JpaEventPriceDao.kt JpaOrderDao.kt
-app/controller/ dto/ (EventDtos.kt, ReservationDtos.kt, OrderDtos.kt)
-               EventController.kt OrderController.kt ApiExceptionHandler.kt
-app/launcher/  TicketDropApplication.kt UseCaseConfig.kt resources/application.yml
-```
-
-(`...` = `com/pdl/ticketdrop`)
+Package layout and naming: spec §3 "Package conventions". All packages are under `com.pdl.ticketdrop`.
 
 ---
 
-## Tasks 1–7 — Completed (restructured)
+## Tasks 1–7 — Completed
 
-Implemented, tested and committed locally, not pushed. The code in the repo is the source of truth; the original task text was replaced after the structure review.
+Implemented, tested and pushed to GitHub. The code in the repo is the source of truth.
 
 | Task | Commit | Delivered | Tests |
 |---|---|---|---|
-| 1 Skeleton + core contracts | `0072119` | POMs, core `enums`, `dto/<feature>`, `dao`, `exception`, `validation` | build |
-| 2 Fake DAOs | `263c5e0` | `app-test` `fakedao/{event,seat,eventprice,order}` | 3 |
-| 3 Use cases | `53c72bd` | core `usecase/<feature>` + `request/`/`response/`; `XxxUseCaseImpl`; `ReserveSeatsValidator` + `validation/rules/*Rule` | 19 |
-| 4 Schema | `7a79a3d` | `entities`, `liquibase`, `docker-compose.yml` | migrator: 400 seats |
-| 5 DAO | `3b45623` | `dao/hibernate/<feature>/XxxHibernateDao` + `XxxEntityMapper`, `dao/hibernate/repository` | 5 |
-| 6 Service | `9a869c2` | core `service` interfaces, `XxxServiceImpl` | 2 |
-| 7 Controller | `d4b29b1` | `controller/<feature>` + `request/`/`response/`, `formatter/<feature>`, `controller/exception/GlobalExceptionHandler` | 8 |
+| 1 Skeleton + core contracts | `5ebb71b` | POMs, core `enums`, `dto/<feature>`, `dao`, `exception`, `validation` | build |
+| 2 Fake DAOs | `83afdf9` | `app-test` `fakedao/{event,seat,eventprice,order}` | 3 |
+| 3 Use cases | `ed38e90` | core `usecase/*` contracts; `XxxUseCaseImpl`; `ReserveSeatsValidator` + rules `CustomerRefRequiredRule`, `SeatsNotEmptyRule`, `MaxSeatsPerOrderRule`, `NoDuplicateSeatsRule`, `EventOnSaleRule` | 19 |
+| 4 Schema | `b8f4a35` | `entities`, `liquibase` (schema + `dev` seed), `docker-compose.yml` | migrator: 400 seats |
+| 5 DAO | `7939c61` | `dao/hibernate/{event,seat,eventprice,order}` + `repository`; Testcontainers tests via `HibernateDaoTest` base | 5 |
+| 6 Service | `e726426` | core `service` interfaces; `EventServiceImpl`, `ReservationServiceImpl`, `OrderServiceImpl` | 2 |
+| 7 Controller | `4c2e587` | `controller/{event,order}`, `formatter/{event,order}`, `GlobalExceptionHandler`; `standaloneMockMvc` test helper | 8 |
 
-**TODO before Task 8 runs:** Task 8 below still uses pre-restructure names. Update it to: `ReserveSeatsUseCaseReq` (not `ReserveSeatsCommand`), `eventService.getSeats` (not `seats`), `XxxUseCaseImpl` beans typed by their interfaces in `UseCaseConfig`, scan packages adding `com.pdl.ticketdrop.formatter`, `@EnableJpaRepositories("com.pdl.ticketdrop.dao.hibernate.repository")`, imports from `...enums`/`...exception`. Never push; pause for review after each task.
+### Contracts Task 8 relies on
+
+- `ListEventsUseCase` → `ListEventsUseCaseImpl(eventDao)`
+- `GetEventUseCase` → `GetEventUseCaseImpl(eventDao)`
+- `GetEventSeatsUseCase` → `GetEventSeatsUseCaseImpl(getEventUseCase, eventSeatDao)`
+- `ReserveSeatsUseCase.execute(ReserveSeatsUseCaseReq(eventId, eventSeatIds, customerRef)): ReserveSeatsUseCaseRes(orderId, expiresAt, total)` → `ReserveSeatsUseCaseImpl(eventDao, eventSeatDao, eventPriceDao, orderDao, clock, holdTtl)`
+- `GetOrderUseCase` → `GetOrderUseCaseImpl(orderDao)`
+- Services: `EventService.listEvents()/getEvent(id)/getSeats(id)`, `ReservationService.reserve(ReserveSeatsUseCaseReq)`, `OrderService.getOrder(id)`.
+- DAO beans in `com.pdl.ticketdrop.dao.hibernate.*`; repositories in `com.pdl.ticketdrop.dao.hibernate.repository`; controllers in `com.pdl.ticketdrop.controller.*`; formatters in `com.pdl.ticketdrop.formatter.*`.
+- Dev seed: event 1 `Launch Night` ON_SALE; `event_seat` 1–200 VIP (150.00 JOD), 201–400 STANDARD (50.00 JOD).
 
 ---
 
@@ -88,10 +71,9 @@ Implemented, tested and committed locally, not pushed. The code in the repo is t
 - Create: `app/launcher/src/main/resources/application.yml`
 - Test: `app/launcher/src/test/kotlin/com/pdl/ticketdrop/launcher/PostgresTestConfig.kt`
 - Test: `app/launcher/src/test/kotlin/com/pdl/ticketdrop/launcher/ReservationFlowTest.kt`
+- Modify: `docs/PROJECT_OVERVIEW.md` (tick Task 8)
 
-**Interfaces:**
-- Consumes: all previous tasks.
-- Produces: runnable `app/launcher/target/launcher-1.0-SNAPSHOT.jar` on port 8090; config key `ticketdrop.hold-ttl` (ISO-8601 duration, default `PT5M`); env vars `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SERVER_PORT`.
+**Produces:** runnable `app/launcher/target/launcher-1.0-SNAPSHOT.jar` on port 8090; config `ticketdrop.hold-ttl` (default `PT5M`); env vars `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `SERVER_PORT`.
 
 - [ ] **Step 1: Create `app/launcher/pom.xml` and register module**
 
@@ -167,19 +149,7 @@ Implemented, tested and committed locally, not pushed. The code in the repo is t
 </project>
 ```
 
-`app/pom.xml` modules:
-
-```xml
-    <modules>
-        <module>core</module>
-        <module>app-test</module>
-        <module>usecase</module>
-        <module>dao</module>
-        <module>service</module>
-        <module>controller</module>
-        <module>launcher</module>
-    </modules>
-```
+Add `<module>launcher</module>` as the last entry in `app/pom.xml` `<modules>`.
 
 - [ ] **Step 2: Write the failing end-to-end test**
 
@@ -208,10 +178,11 @@ class PostgresTestConfig {
 ```kotlin
 package com.pdl.ticketdrop.launcher
 
-import com.pdl.ticketdrop.core.exception.SeatUnavailableException
+import com.pdl.ticketdrop.enums.SeatStatus
+import com.pdl.ticketdrop.exception.SeatUnavailableException
 import com.pdl.ticketdrop.service.EventService
 import com.pdl.ticketdrop.service.ReservationService
-import com.pdl.ticketdrop.usecase.reservation.ReserveSeatsCommand
+import com.pdl.ticketdrop.usecase.reservation.request.ReserveSeatsUseCaseReq
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -255,8 +226,8 @@ class ReservationFlowTest(
         assertThat(order.body!!["status"]).isEqualTo("PENDING_PAYMENT")
         assertThat((order.body!!["totalAmount"] as Number).toDouble()).isEqualTo(300.0)
 
-        val seats = eventService.seats(1).associateBy { it.id }
-        assertThat(seats.getValue(10).status.name).isEqualTo("HELD")
+        val seats = eventService.getSeats(1).associateBy { it.id }
+        assertThat(seats.getValue(10).status).isEqualTo(SeatStatus.HELD)
     }
 
     @Test
@@ -285,7 +256,7 @@ class ReservationFlowTest(
             pool.submit(Callable {
                 start.await()
                 try {
-                    reservationService.reserve(ReserveSeatsCommand(1, listOf(seatId), "user-$n"))
+                    reservationService.reserve(ReserveSeatsUseCaseReq(1, listOf(seatId), "user-$n"))
                     true
                 } catch (e: SeatUnavailableException) {
                     false
@@ -337,11 +308,12 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories
     scanBasePackages = [
         "com.pdl.ticketdrop.launcher",
         "com.pdl.ticketdrop.controller",
+        "com.pdl.ticketdrop.formatter",
         "com.pdl.ticketdrop.service",
         "com.pdl.ticketdrop.dao",
     ],
 )
-@EnableJpaRepositories("com.pdl.ticketdrop.dao.repository")
+@EnableJpaRepositories("com.pdl.ticketdrop.dao.hibernate.repository")
 @EntityScan("com.pdl.ticketdrop.entities")
 class TicketDropApplication
 
@@ -355,21 +327,27 @@ fun main(args: Array<String>) {
 ```kotlin
 package com.pdl.ticketdrop.launcher
 
-import com.pdl.ticketdrop.core.dao.EventDao
-import com.pdl.ticketdrop.core.dao.EventPriceDao
-import com.pdl.ticketdrop.core.dao.EventSeatDao
-import com.pdl.ticketdrop.core.dao.OrderDao
+import com.pdl.ticketdrop.dao.EventDao
+import com.pdl.ticketdrop.dao.EventPriceDao
+import com.pdl.ticketdrop.dao.EventSeatDao
+import com.pdl.ticketdrop.dao.OrderDao
 import com.pdl.ticketdrop.usecase.event.GetEventSeatsUseCase
+import com.pdl.ticketdrop.usecase.event.GetEventSeatsUseCaseImpl
 import com.pdl.ticketdrop.usecase.event.GetEventUseCase
+import com.pdl.ticketdrop.usecase.event.GetEventUseCaseImpl
 import com.pdl.ticketdrop.usecase.event.ListEventsUseCase
+import com.pdl.ticketdrop.usecase.event.ListEventsUseCaseImpl
 import com.pdl.ticketdrop.usecase.order.GetOrderUseCase
+import com.pdl.ticketdrop.usecase.order.GetOrderUseCaseImpl
 import com.pdl.ticketdrop.usecase.reservation.ReserveSeatsUseCase
+import com.pdl.ticketdrop.usecase.reservation.ReserveSeatsUseCaseImpl
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import java.time.Clock
 import java.time.Duration
 
+/** Use case implementations are framework-free; they are wired here. */
 @Configuration
 class UseCaseConfig {
 
@@ -377,17 +355,17 @@ class UseCaseConfig {
     fun clock(): Clock = Clock.systemUTC()
 
     @Bean
-    fun listEventsUseCase(eventDao: EventDao) = ListEventsUseCase(eventDao)
+    fun listEventsUseCase(eventDao: EventDao): ListEventsUseCase = ListEventsUseCaseImpl(eventDao)
 
     @Bean
-    fun getEventUseCase(eventDao: EventDao) = GetEventUseCase(eventDao)
+    fun getEventUseCase(eventDao: EventDao): GetEventUseCase = GetEventUseCaseImpl(eventDao)
 
     @Bean
-    fun getEventSeatsUseCase(getEventUseCase: GetEventUseCase, eventSeatDao: EventSeatDao) =
-        GetEventSeatsUseCase(getEventUseCase, eventSeatDao)
+    fun getEventSeatsUseCase(getEventUseCase: GetEventUseCase, eventSeatDao: EventSeatDao): GetEventSeatsUseCase =
+        GetEventSeatsUseCaseImpl(getEventUseCase, eventSeatDao)
 
     @Bean
-    fun getOrderUseCase(orderDao: OrderDao) = GetOrderUseCase(orderDao)
+    fun getOrderUseCase(orderDao: OrderDao): GetOrderUseCase = GetOrderUseCaseImpl(orderDao)
 
     @Bean
     fun reserveSeatsUseCase(
@@ -397,7 +375,7 @@ class UseCaseConfig {
         orderDao: OrderDao,
         clock: Clock,
         @Value("\${ticketdrop.hold-ttl:PT5M}") holdTtl: Duration,
-    ) = ReserveSeatsUseCase(eventDao, eventSeatDao, eventPriceDao, orderDao, clock, holdTtl)
+    ): ReserveSeatsUseCase = ReserveSeatsUseCaseImpl(eventDao, eventSeatDao, eventPriceDao, orderDao, clock, holdTtl)
 }
 ```
 
@@ -434,30 +412,45 @@ Expected: `Tests run: 4, Failures: 0`.
 
 - [ ] **Step 6: Run the full build**
 
-Run: `mvn -q clean install`
-Expected: BUILD SUCCESS, all modules' tests green.
+Run: `mvn -q clean verify`
+Expected: BUILD SUCCESS, 41 tests green.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 7: Update overview, commit locally, pause for review**
+
+Tick Task 8 in `docs/PROJECT_OVERVIEW.md`, bump "Last updated", set "Next up" to Task 9.
 
 ```bash
-git add app
+git add app/pom.xml app/launcher docs/PROJECT_OVERVIEW.md
 git commit -m "feat(launcher): wire spring boot app with end-to-end reservation tests"
 ```
 
+Do not push. Report to the user and wait.
+
 ---
 
-### Task 9: Run locally, README, push
+### Task 9: Run locally and README
 
 **Files:**
-- Modify: `README.md` (replace placeholder README)
+- Modify: `README.md` (replace placeholder)
+- Modify: `docs/PROJECT_OVERVIEW.md` (tick Task 9, Phase 1 done)
 
-- [ ] **Step 1: Manual run against docker-compose Postgres**
-
-Postgres must already be migrated (Task 4 Step 9). Then:
+- [ ] **Step 1: Reset the local DB once** (changeset authors changed during the history rewrite)
 
 ```bash
+docker compose down -v
+```
+
+- [ ] **Step 2: Manual run against docker-compose Postgres**
+
+```bash
+mvn -q clean install -DskipTests
+docker compose up -d postgres
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/ticketdrop \
+SPRING_DATASOURCE_USERNAME=ticketdrop SPRING_DATASOURCE_PASSWORD=ticketdrop \
+SPRING_LIQUIBASE_CONTEXTS=dev \
+java -jar liquibase/target/liquibase-1.0-SNAPSHOT-exec.jar
 java -jar app/launcher/target/launcher-1.0-SNAPSHOT.jar &
-sleep 15
+until curl -sf localhost:8090/events > /dev/null; do sleep 1; done
 curl -s localhost:8090/events
 curl -s -X POST localhost:8090/events/1/reservations -H 'Content-Type: application/json' \
      -d '{"seatIds":[100,101],"customerRef":"manual"}'
@@ -468,32 +461,17 @@ kill %1
 
 Expected: events JSON with `Launch Night`; reservation JSON with `orderId`, `totalAmount` 300.0; last command prints `409`.
 
-- [ ] **Step 2: Replace `README.md`**
+- [ ] **Step 3: Replace `README.md`**
 
 ````markdown
 # Ticket Drop Engine
 
 Concert flash-sale backend: reserve seats under heavy load without overselling.
-Learning POC for Apache Camel, Kotlin, Angular, refactoring, design patterns,
-integration/performance testing and artifact distribution.
+Learning POC for Apache Camel, message queues, SFTP, a multithreaded dispatcher, retry, JWT auth with JKS,
+CORS, Kotlin, Angular, refactoring, design patterns, integration/performance testing and artifact distribution.
 
+Project overview and status: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md)
 Design: [docs/superpowers/specs/2026-10-03-ticket-drop-design.md](docs/superpowers/specs/2026-10-03-ticket-drop-design.md)
-
-## Modules
-
-| Module | Role |
-|---|---|
-| `entities` | JPA entities |
-| `liquibase` | schema migrations + one-shot migrator |
-| `app/core` | domain, DAO SPI, ports |
-| `app/usecase` | one class per business operation |
-| `app/service` | transactional services over use cases |
-| `app/controller` | REST API |
-| `app/dao` | JPA implementations of the DAO SPI |
-| `app/app-test` | in-memory fakes for unit tests |
-| `app/launcher` | Spring Boot entry point (port 8090) |
-
-Flow: `controller → service → usecase → core ← dao`.
 
 ## Run locally
 
@@ -507,30 +485,16 @@ java -jar liquibase/target/liquibase-1.0-SNAPSHOT-exec.jar
 java -jar app/launcher/target/launcher-1.0-SNAPSHOT.jar
 ```
 
-## API
-
-| Method | Path |
-|---|---|
-| GET | `/events`, `/events/{id}`, `/events/{id}/seats` |
-| POST | `/events/{id}/reservations` `{"seatIds":[1,2],"customerRef":"alice"}` |
-| GET | `/orders/{id}` |
-
-Tests need Docker (Testcontainers).
+Backend: `http://localhost:8090`. Tests need Docker (Testcontainers).
 ````
 
-- [ ] **Step 3: Commit and push**
+- [ ] **Step 4: Update overview, commit locally, pause for review**
+
+Tick Task 9 and mark Phase 1 done in `docs/PROJECT_OVERVIEW.md`; "Next up" = write the Phase 2 (Security) plan.
 
 ```bash
-git add README.md
-git commit -m "docs: replace placeholder readme"
-git push origin master
+git add README.md docs/PROJECT_OVERVIEW.md
+git commit -m "docs: add readme with local run instructions"
 ```
 
-Expected: push succeeds; `git status -sb` shows `## master...origin/master`.
-
----
-
-## Self-Review Notes
-
-- Spec coverage (Phase 1 scope): modules §3 (app + entities + liquibase), data model §4 (all tables incl. promo/integration_log), oversell guard §5, REST §7 public endpoints (`/events`, `/events/{id}`, `/events/{id}/seats`, reservations, `/orders/{id}`), concurrency test §9 scenario 6. Deferred by design: payment, SSE, admin endpoints, Camel (Phase 2), UI (Phase 3), integration-tests module / K6 / pricing / artifacts / CI (Phase 4).
-- `SeatLockStrategy` (spec §5) is introduced in Phase 4 alongside the optional `@Version` comparison; Phase 1 keeps the single conditional-update implementation in `JpaEventSeatDao`.
+Do not push. The user decides when to push.
