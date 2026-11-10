@@ -1,0 +1,21 @@
+server:
+  port: ${SERVER_PORT:8090}
+
+spring:
+  application:
+    name: ticket-drop
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/ticketdrop}
+    username: ${DB_USERNAME:ticketdrop}
+    password: ${DB_PASSWORD:ticketdrop}
+    hikari:
+      maximum-pool-size: 20
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    enabled: false
+
+ticketdrop:
+  hold-ttl: PT5M

@@ -72,7 +72,7 @@ Phase 1 plan: [`superpowers/plans/2026-10-03-phase-1-foundation-and-reserve-flow
 
 | Phase | What it delivers | State |
 |---|---|---|
-| 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | 7 of 9 tasks done |
+| 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | 8 of 9 tasks done |
 | 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | not started |
 | 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | not started |
 | 4 Angular | login, seat map, checkout, admin page | not started |
@@ -82,7 +82,7 @@ Each phase gets its own detailed plan when it starts.
 
 ### Phase 1 — Foundation
 
-All on GitHub `master` (github.com/ahmadk47/ticket-drop, private). 37 tests pass; every commit builds on its own.
+On GitHub `master` (github.com/ahmadk47/ticket-drop, private) up to the controller layer; launcher committed locally. 41 tests pass; every commit builds on its own.
 
 - [x] Maven skeleton and core contracts — `5ebb71b`
 - [x] In-memory fake DAOs for unit tests — `83afdf9`
@@ -91,7 +91,7 @@ All on GitHub `master` (github.com/ahmadk47/ticket-drop, private). 37 tests pass
 - [x] Hibernate DAOs with the atomic seat hold, tested against real Postgres — `7939c61`
 - [x] Transactional services — `e726426`
 - [x] REST controllers, formatters, global exception handler — `4c2e587`
-- [ ] Task 8: `launcher` module + end-to-end tests, including 50 threads racing for one seat (exactly 1 must win). After this the app runs.
+- [x] Task 8: `launcher` module + end-to-end tests, including 50 threads racing for one seat (exactly 1 wins). The app now runs. (hash recorded in the next commit)
 - [ ] Task 9: run locally against docker-compose Postgres; README
 
 ### Phase 2 — Security
@@ -135,7 +135,7 @@ All on GitHub `master` (github.com/ahmadk47/ticket-drop, private). 37 tests pass
 
 ### Next up
 
-Phase 1 Task 8 (launcher + end-to-end tests).
+Phase 1 Task 9 (local run against docker-compose Postgres, README).
 
 ---
 
@@ -151,7 +151,7 @@ Phase 1 Task 8 (launcher + end-to-end tests).
 
 ## 5. Running what exists today
 
-There's no launcher yet, so the app can't start. You can build, run the tests (Docker required), and apply the schema:
+Build, run the tests (Docker required), apply the schema, then start the backend on `http://localhost:8090`:
 
 ```bash
 mvn clean verify
@@ -161,4 +161,5 @@ SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/ticketdrop \
 SPRING_DATASOURCE_USERNAME=ticketdrop SPRING_DATASOURCE_PASSWORD=ticketdrop \
 SPRING_LIQUIBASE_CONTEXTS=dev \
 java -jar liquibase/target/liquibase-1.0-SNAPSHOT-exec.jar
+java -jar app/launcher/target/launcher-1.0-SNAPSHOT.jar
 ```

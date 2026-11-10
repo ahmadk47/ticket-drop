@@ -21,5 +21,6 @@
         <module>dao</module>
         <module>service</module>
         <module>controller</module>
+        <module>launcher</module>
     </modules>
 </project>
