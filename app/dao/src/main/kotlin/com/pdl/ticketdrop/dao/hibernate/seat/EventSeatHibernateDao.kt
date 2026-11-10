@@ -4,6 +4,7 @@ import com.pdl.ticketdrop.dao.EventSeatDao
 import com.pdl.ticketdrop.dao.hibernate.repository.EventSeatRepository
 import com.pdl.ticketdrop.dto.seat.EventSeatDto
 import com.pdl.ticketdrop.dto.seat.SeatHoldDto
+import com.pdl.ticketdrop.enums.SeatStatus
 import org.springframework.stereotype.Component
 import java.time.Instant
 
@@ -28,4 +29,7 @@ class EventSeatHibernateDao(
     override fun releaseForOrder(orderId: Long): Int = eventSeatRepository.releaseForOrder(orderId)
 
     override fun findOrderIdsWithExpiredHolds(now: Instant): List<Long> = eventSeatRepository.findOrderIdsWithExpiredHolds(now)
+
+    override fun countByStatus(eventId: Long): Map<SeatStatus, Long> =
+        eventSeatRepository.countByStatus(eventId).associate { (status, count) -> SeatStatus.valueOf(status as String) to (count as Number).toLong() }
 }

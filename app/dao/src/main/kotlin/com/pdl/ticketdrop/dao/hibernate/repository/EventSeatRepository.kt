@@ -42,4 +42,7 @@ interface EventSeatRepository : JpaRepository<TD_EventSeat, Long> {
 
     @Query("select distinct es.orderId from TD_EventSeat es where es.status = 'HELD' and es.holdExpiresAt < :now")
     fun findOrderIdsWithExpiredHolds(now: Instant): List<Long>
+
+    @Query("select es.status, count(es) from TD_EventSeat es where es.eventId = :eventId group by es.status")
+    fun countByStatus(eventId: Long): List<Array<Any>>
 }

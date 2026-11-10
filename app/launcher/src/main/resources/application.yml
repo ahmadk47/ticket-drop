@@ -43,6 +43,7 @@ ticketdrop:
   venues:
     # SFTP inbox of the venues (dev server from docker-compose). Host key checking is off for the local dev server only.
     inbound-uri: ${VENUES_INBOUND_URI:sftp://localhost:2222/inbound?username=venues&password=${VENUES_SFTP_PASSWORD:venues-pass}&move=.done&moveFailed=.error&delay=5000&strictHostKeyChecking=no&useUserKnownHostsFile=false}
+    outbound-uri: ${VENUES_OUTBOUND_URI:sftp://localhost:2222/outbound?username=venues&password=${VENUES_SFTP_PASSWORD:venues-pass}&strictHostKeyChecking=no&useUserKnownHostsFile=false}
   promo:
     inbound-dir: ${PROMO_INBOUND_DIR:data/promo/inbound}
   tickets:

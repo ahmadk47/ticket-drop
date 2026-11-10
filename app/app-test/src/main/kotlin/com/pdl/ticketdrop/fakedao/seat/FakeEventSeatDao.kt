@@ -40,6 +40,9 @@ class FakeEventSeatDao(vararg seats: EventSeatDto) : EventSeatDao {
         holds.filter { (id, hold) -> seats.getValue(id).status == SeatStatus.HELD && hold.expiresAt.isBefore(now) }
             .values.map { it.orderId }.distinct()
 
+    override fun countByStatus(eventId: Long): Map<SeatStatus, Long> =
+        findByEvent(eventId).groupingBy { it.status }.eachCount().mapValues { it.value.toLong() }
+
     fun statusOf(id: Long): SeatStatus = seats.getValue(id).status
     fun holdOf(id: Long): SeatHoldDto? = holds[id]
 }

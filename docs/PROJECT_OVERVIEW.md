@@ -75,7 +75,7 @@ Phase 2 plan: [part 1](superpowers/plans/2026-11-10-phase-2-security-part-1.md) 
 |---|---|---|
 | 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | done |
 | 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | done |
-| 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | 3a payments done; 3b next |
+| 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | done |
 | 4 Angular | login, seat map, checkout, admin page | not started |
 | 5 Quality + delivery | integration tests, K6, pricing refactor, artifacts + CI, patterns doc | not started |
 
@@ -83,7 +83,7 @@ Each phase gets its own detailed plan when it starts.
 
 ### Phase 1 — Foundation
 
-Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 129 tests pass; every commit builds on its own; the app runs locally.
+Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 130 tests pass; every commit builds on its own; the app runs locally.
 
 - [x] Maven skeleton and core contracts — `5ebb71b`
 - [x] In-memory fake DAOs for unit tests — `83afdf9`
@@ -117,9 +117,9 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 129 tests p
 - [x] Seat events on an Artemis topic
 - [x] Hold-expiry timer route (`pipeline-integration-handler`, every 10 s)
 - [x] Venue seating maps over SFTP (in) through the dispatcher (`venue-integration-handler`)
-- [ ] Attendance lists over SFTP (out)
+- [x] Attendance lists over SFTP (out): `POST /admin/events/{id}/attendance-export`
 - [x] Promo-code CSV import through the dispatcher (`imports` pool; bad lines → DLQ + integration log)
-- [ ] Admin endpoints: event stats, integration log
+- [x] Admin endpoints: event stats, integration log
 
 ### Phase 4 — Angular
 
@@ -138,7 +138,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 129 tests p
 
 ### Next up
 
-Phase 3b: hold-expiry timer, SFTP venue import / attendance export, promo-code CSV, admin endpoints.
+Phase 4: Angular UI.
 
 ---
 

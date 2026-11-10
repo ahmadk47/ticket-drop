@@ -2,6 +2,7 @@ package com.pdl.ticketdrop.dao
 
 import com.pdl.ticketdrop.dto.seat.EventSeatDto
 import com.pdl.ticketdrop.dto.seat.SeatHoldDto
+import com.pdl.ticketdrop.enums.SeatStatus
 import java.time.Instant
 
 interface EventSeatDao {
@@ -19,4 +20,6 @@ interface EventSeatDao {
 
     /** Orders that still hold seats whose hold ran out before `now`. */
     fun findOrderIdsWithExpiredHolds(now: Instant): List<Long>
+
+    fun countByStatus(eventId: Long): Map<SeatStatus, Long>
 }
