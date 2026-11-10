@@ -72,7 +72,7 @@ Phase 1 plan: [`superpowers/plans/2026-10-03-phase-1-foundation-and-reserve-flow
 
 | Phase | What it delivers | State |
 |---|---|---|
-| 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | 8 of 9 tasks done |
+| 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | done |
 | 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | not started |
 | 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | not started |
 | 4 Angular | login, seat map, checkout, admin page | not started |
@@ -82,7 +82,7 @@ Each phase gets its own detailed plan when it starts.
 
 ### Phase 1 — Foundation
 
-On GitHub `master` (github.com/ahmadk47/ticket-drop, private) up to the controller layer; launcher committed locally. 41 tests pass; every commit builds on its own.
+Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 41 tests pass; every commit builds on its own; the app runs locally.
 
 - [x] Maven skeleton and core contracts — `5ebb71b`
 - [x] In-memory fake DAOs for unit tests — `83afdf9`
@@ -91,8 +91,8 @@ On GitHub `master` (github.com/ahmadk47/ticket-drop, private) up to the controll
 - [x] Hibernate DAOs with the atomic seat hold, tested against real Postgres — `7939c61`
 - [x] Transactional services — `e726426`
 - [x] REST controllers, formatters, global exception handler — `4c2e587`
-- [x] Task 8: `launcher` module + end-to-end tests, including 50 threads racing for one seat (exactly 1 wins). The app now runs. (hash recorded in the next commit)
-- [ ] Task 9: run locally against docker-compose Postgres; README
+- [x] Task 8: `launcher` module + end-to-end tests, including 50 threads racing for one seat (exactly 1 wins). The app now runs. — `7875575`
+- [x] Task 9: run locally against docker-compose Postgres (reserve, 409 on a taken seat, order readback all verified); README
 
 ### Phase 2 — Security
 
@@ -135,7 +135,7 @@ On GitHub `master` (github.com/ahmadk47/ticket-drop, private) up to the controll
 
 ### Next up
 
-Phase 1 Task 9 (local run against docker-compose Postgres, README).
+Write the Phase 2 (Security) plan.
 
 ---
 
@@ -155,7 +155,6 @@ Build, run the tests (Docker required), apply the schema, then start the backend
 
 ```bash
 mvn clean verify
-docker compose down -v        # once: changeset authors changed in the history rewrite
 docker compose up -d postgres
 SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/ticketdrop \
 SPRING_DATASOURCE_USERNAME=ticketdrop SPRING_DATASOURCE_PASSWORD=ticketdrop \
