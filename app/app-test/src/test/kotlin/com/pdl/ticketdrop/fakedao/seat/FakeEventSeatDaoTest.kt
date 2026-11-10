@@ -34,4 +34,14 @@ class FakeEventSeatDaoTest {
         assertThat(dao.findByIds(10, listOf(1, 2, 3)).map { it.id }).containsExactly(1L, 2L)
         assertThat(dao.findByIds(11, listOf(1))).isEmpty()
     }
+
+    @Test
+    fun `marks sold and releases only the seats held by the order`() {
+        dao.tryHold(10, 1, hold)
+
+        assertThat(dao.markSoldForOrder(99)).isEqualTo(1)
+        assertThat(dao.statusOf(1)).isEqualTo(SeatStatus.SOLD)
+        assertThat(dao.releaseForOrder(99)).isEqualTo(0)
+        assertThat(dao.markSoldForOrder(12345)).isEqualTo(0)
+    }
 }

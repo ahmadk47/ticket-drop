@@ -9,4 +9,10 @@ interface EventSeatDao {
 
     /** Atomically moves a FREE seat to HELD. Returns false when the seat is not FREE. */
     fun tryHold(eventId: Long, eventSeatId: Long, hold: SeatHoldDto): Boolean
+
+    /** HELD seats of the order become SOLD. Returns the number of seats changed. */
+    fun markSoldForOrder(orderId: Long): Int
+
+    /** HELD seats of the order become FREE and lose their hold. Returns the number of seats changed. */
+    fun releaseForOrder(orderId: Long): Int
 }

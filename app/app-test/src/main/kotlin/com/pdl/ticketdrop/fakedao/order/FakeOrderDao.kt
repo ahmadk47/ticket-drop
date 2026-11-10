@@ -27,4 +27,11 @@ class FakeOrderDao : OrderDao {
     }
 
     override fun findById(id: Long): OrderDto? = orders[id]
+
+    override fun updateStatus(orderId: Long, from: OrderStatus, to: OrderStatus, paymentRef: String?, at: Instant): Boolean {
+        val order = orders[orderId] ?: return false
+        if (order.status != from) return false
+        orders[orderId] = order.copy(status = to)
+        return true
+    }
 }

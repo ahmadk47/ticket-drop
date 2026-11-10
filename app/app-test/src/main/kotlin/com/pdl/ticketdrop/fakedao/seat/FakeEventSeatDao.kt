@@ -23,6 +23,18 @@ class FakeEventSeatDao(vararg seats: EventSeatDto) : EventSeatDao {
         return true
     }
 
+    override fun markSoldForOrder(orderId: Long): Int = heldBy(orderId).onEach { id ->
+        seats[id] = seats.getValue(id).copy(status = SeatStatus.SOLD)
+    }.size
+
+    override fun releaseForOrder(orderId: Long): Int = heldBy(orderId).onEach { id ->
+        seats[id] = seats.getValue(id).copy(status = SeatStatus.FREE)
+        holds.remove(id)
+    }.size
+
+    private fun heldBy(orderId: Long): List<Long> =
+        holds.filter { (id, hold) -> hold.orderId == orderId && seats.getValue(id).status == SeatStatus.HELD }.keys.toList()
+
     fun statusOf(id: Long): SeatStatus = seats.getValue(id).status
     fun holdOf(id: Long): SeatHoldDto? = holds[id]
 }
