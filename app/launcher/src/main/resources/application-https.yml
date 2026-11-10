@@ -1,0 +1,9 @@
+server:
+  port: ${HTTPS_PORT:8443}
+  ssl:
+    enabled: true
+    key-store: ${TLS_KEYSTORE_PATH}
+    key-store-type: JKS
+    key-store-password: ${TLS_KEYSTORE_PASSWORD}
+    key-alias: tls
+    key-password: ${TLS_KEY_PASSWORD}

@@ -74,7 +74,7 @@ Phase 2 plan: [part 1](superpowers/plans/2026-11-10-phase-2-security-part-1.md) 
 | Phase | What it delivers | State |
 |---|---|---|
 | 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | done |
-| 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | 4 of 5 tasks done |
+| 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | done |
 | 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | not started |
 | 4 Angular | login, seat map, checkout, admin page | not started |
 | 5 Quality + delivery | integration tests, K6, pricing refactor, artifacts + CI, patterns doc | not started |
@@ -98,12 +98,12 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 68 tests pa
 ### Phase 2 — Security
 
 - [x] `app_user` table + dev users (admin, customers) with BCrypt passwords
-- [ ] `scripts/generate-keystores.sh`: JWT key pair, backend TLS cert, payment-mock cert, truststore (all JKS, never committed)
+- [x] `scripts/generate-keystores.sh`: JWT key pair, backend TLS cert, payment-mock cert, truststore (all JKS, never committed)
 - [x] `POST /auth/login` issuing RS256 JWTs signed with the JKS key
 - [x] Spring Security resource server: public browsing, `CUSTOMER` for reserve/pay/orders, `ADMIN` for `/admin/**`
 - [x] Orders tied to the logged-in user; customers only see their own orders
 - [x] CORS for `http://localhost:4200`
-- [ ] Optional `https` profile (backend TLS on 8443 from JKS)
+- [x] Optional `https` profile (backend TLS on 8443 from JKS)
 - [x] Security tests: 401 / 403, ownership, CORS preflight
 
 ### Phase 3 — Integration
@@ -136,7 +136,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 68 tests pa
 
 ### Next up
 
-Phase 2 Task 5 (keystore script, `https` profile, local run, README).
+Write the Phase 3 (Integration) plan.
 
 ---
 
@@ -152,14 +152,4 @@ Phase 2 Task 5 (keystore script, `https` profile, local run, README).
 
 ## 5. Running what exists today
 
-Build, run the tests (Docker required), apply the schema, then start the backend on `http://localhost:8090`:
-
-```bash
-mvn clean verify
-docker compose up -d postgres
-SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/ticketdrop \
-SPRING_DATASOURCE_USERNAME=ticketdrop SPRING_DATASOURCE_PASSWORD=ticketdrop \
-SPRING_LIQUIBASE_CONTEXTS=dev \
-java -jar liquibase/target/liquibase-1.0-SNAPSHOT-exec.jar
-java -jar app/launcher/target/launcher-1.0-SNAPSHOT.jar
-```
+See the README: generate keystores once, migrate, then run over HTTP (`8090`) or with the `https` profile (`8443`). Dev users: `admin` / `admin-pass`, `customer1` and `customer2` / `customer-pass`.
