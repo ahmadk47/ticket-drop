@@ -8,9 +8,9 @@ import com.pdl.ticketdrop.dto.seat.SeatEventDto
 import com.pdl.ticketdrop.dto.ticket.ETicketDto
 import com.pdl.ticketdrop.enums.OrderStatus
 import com.pdl.ticketdrop.enums.SeatEventType
-import com.pdl.ticketdrop.exception.NotFoundException
 import com.pdl.ticketdrop.port.SeatEventPort
 import com.pdl.ticketdrop.port.TicketExportPort
+import com.pdl.ticketdrop.usecase.lookup.requireOrder
 import com.pdl.ticketdrop.usecase.payment.request.ConfirmPurchaseUseCaseReq
 import com.pdl.ticketdrop.usecase.payment.response.ConfirmPurchaseUseCaseRes
 import com.pdl.ticketdrop.usecase.ticket.TicketCodeGenerator
@@ -29,7 +29,7 @@ class ConfirmPurchaseUseCaseImpl(
 
     override fun execute(request: ConfirmPurchaseUseCaseReq): ConfirmPurchaseUseCaseRes {
         val now = clock.instant()
-        val order = orderDao.findById(request.orderId) ?: throw NotFoundException("Order ${request.orderId} not found")
+        val order = orderDao.requireOrder(request.orderId)
         if (!orderDao.updateStatus(order.id, OrderStatus.PENDING_PAYMENT, OrderStatus.PAID, request.paymentRef, now)) {
             return ConfirmPurchaseUseCaseRes(applied = false, ticketCount = 0)
         }

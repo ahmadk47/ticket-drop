@@ -13,6 +13,7 @@ import com.pdl.ticketdrop.dto.seat.SeatHoldDto
 import com.pdl.ticketdrop.exception.NotFoundException
 import com.pdl.ticketdrop.exception.SeatUnavailableException
 import com.pdl.ticketdrop.exception.ValidationException
+import com.pdl.ticketdrop.usecase.lookup.requireEvent
 import com.pdl.ticketdrop.usecase.reservation.request.ReserveSeatsUseCaseReq
 import com.pdl.ticketdrop.usecase.reservation.response.ReserveSeatsUseCaseRes
 import com.pdl.ticketdrop.validation.ReserveSeatsValidator
@@ -36,8 +37,7 @@ class ReserveSeatsUseCaseImpl(
         requestValidator.validate(request)
         val now = clock.instant()
 
-        val event = eventDao.findById(request.eventId)
-            ?: throw NotFoundException("Event ${request.eventId} not found")
+        val event = eventDao.requireEvent(request.eventId)
         eventOnSaleRule.validate(event)
 
         val seats = eventSeatDao.findByIds(event.id, request.eventSeatIds)
