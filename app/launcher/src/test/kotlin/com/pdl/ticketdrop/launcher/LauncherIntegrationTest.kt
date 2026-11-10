@@ -62,10 +62,12 @@ abstract class LauncherIntegrationTest {
             registry.add("ticketdrop.jwt.key-password") { TestKeyStores.KEY_PASSWORD }
             registry.add("ticketdrop.tickets.outbound-dir") { TICKETS_DIR.toString() }
             registry.add("ticketdrop.promo.inbound-dir") { PROMO_DIR.toString() }
+            registry.add("ticketdrop.venues.inbound-uri") { "file:$VENUES_DIR?move=.done&moveFailed=.error&delay=200" }
         }
 
         val TICKETS_DIR: java.nio.file.Path = Files.createTempDirectory("tickets")
         val PROMO_DIR: java.nio.file.Path = Files.createTempDirectory("promo")
+        val VENUES_DIR: java.nio.file.Path = Files.createTempDirectory("venues")
         const val CUSTOMER_PASSWORD = "customer-pass"
         const val ADMIN_PASSWORD = "admin-pass"
     }

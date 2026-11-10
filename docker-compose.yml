@@ -23,5 +23,12 @@ services:
       - "61616:61616"
       - "8161:8161"
 
+  sftp:
+    image: atmoz/sftp:alpine
+    container_name: ticketdrop-sftp
+    command: venues:venues-pass:1001::inbound,outbound
+    ports:
+      - "2222:22"
+
 volumes:
   ticketdrop-pg:

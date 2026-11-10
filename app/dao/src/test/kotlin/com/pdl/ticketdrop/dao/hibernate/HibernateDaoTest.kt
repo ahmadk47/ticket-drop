@@ -8,6 +8,8 @@ import com.pdl.ticketdrop.dao.hibernate.eventprice.EventPriceEntityMapper
 import com.pdl.ticketdrop.dao.hibernate.eventprice.EventPriceHibernateDao
 import com.pdl.ticketdrop.dao.hibernate.order.OrderEntityMapper
 import com.pdl.ticketdrop.dao.hibernate.promo.PromoCodeEntityMapper
+import com.pdl.ticketdrop.dao.hibernate.venue.VenueEntityMapper
+import com.pdl.ticketdrop.dao.hibernate.venue.VenueHibernateDao
 import com.pdl.ticketdrop.dao.hibernate.promo.PromoCodeHibernateDao
 import com.pdl.ticketdrop.dao.hibernate.order.OrderHibernateDao
 import com.pdl.ticketdrop.dao.hibernate.seat.EventSeatEntityMapper
@@ -30,5 +32,6 @@ import org.springframework.context.annotation.Import
     UserHibernateDao::class, UserEntityMapper::class,
     IntegrationLogHibernateDao::class, IntegrationLogEntityMapper::class,
     PromoCodeHibernateDao::class, PromoCodeEntityMapper::class,
+    VenueHibernateDao::class, VenueEntityMapper::class,
 )
 abstract class HibernateDaoTest

@@ -83,7 +83,7 @@ Each phase gets its own detailed plan when it starts.
 
 ### Phase 1 — Foundation
 
-Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 123 tests pass; every commit builds on its own; the app runs locally.
+Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 129 tests pass; every commit builds on its own; the app runs locally.
 
 - [x] Maven skeleton and core contracts — `5ebb71b`
 - [x] In-memory fake DAOs for unit tests — `83afdf9`
@@ -111,12 +111,13 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 123 tests p
 - [x] `integration/` parent, `integration-common` (Camel error handler with redelivery, DLQ, `integration_log`)
 - [x] `integration-dispatcher`: typed messages, handler registry, `payments` and `imports` thread pools, retry policies
 - [x] Artemis in docker-compose + payment mock (HTTPS from its own JKS, declines `customer2`)
-- [ ] SFTP server in docker-compose (Phase 3b)
+- [x] SFTP server in docker-compose (`atmoz/sftp`, user `venues`)
 - [x] Payment: `POST /orders/{id}/payment` → `seda:payments` → HTTPS (truststore) → result on ActiveMQ → dispatcher → confirm / fail
 - [x] Parallel e-ticket generation and file export
 - [x] Seat events on an Artemis topic
 - [x] Hold-expiry timer route (`pipeline-integration-handler`, every 10 s)
-- [ ] Venue seating maps over SFTP (in) and attendance lists (out)
+- [x] Venue seating maps over SFTP (in) through the dispatcher (`venue-integration-handler`)
+- [ ] Attendance lists over SFTP (out)
 - [x] Promo-code CSV import through the dispatcher (`imports` pool; bad lines → DLQ + integration log)
 - [ ] Admin endpoints: event stats, integration log
 

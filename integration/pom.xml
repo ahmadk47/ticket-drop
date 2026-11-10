@@ -21,5 +21,6 @@
         <module>messaging-integration-handler</module>
         <module>file-integration-handler</module>
         <module>pipeline-integration-handler</module>
+        <module>venue-integration-handler</module>
     </modules>
 </project>

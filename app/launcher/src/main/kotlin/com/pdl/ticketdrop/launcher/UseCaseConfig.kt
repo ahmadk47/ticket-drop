@@ -6,6 +6,7 @@ import com.pdl.ticketdrop.dao.EventSeatDao
 import com.pdl.ticketdrop.dao.OrderDao
 import com.pdl.ticketdrop.dao.PromoCodeDao
 import com.pdl.ticketdrop.dao.UserDao
+import com.pdl.ticketdrop.dao.VenueDao
 import com.pdl.ticketdrop.integration.dispatcher.config.DispatcherPools
 import com.pdl.ticketdrop.port.PasswordVerifierPort
 import com.pdl.ticketdrop.port.PaymentPort
@@ -33,6 +34,8 @@ import com.pdl.ticketdrop.usecase.promo.UpsertPromoCodeUseCase
 import com.pdl.ticketdrop.usecase.promo.UpsertPromoCodeUseCaseImpl
 import com.pdl.ticketdrop.usecase.order.GetOrderUseCaseImpl
 import com.pdl.ticketdrop.usecase.reservation.ReserveSeatsUseCase
+import com.pdl.ticketdrop.usecase.venue.ImportVenueUseCase
+import com.pdl.ticketdrop.usecase.venue.ImportVenueUseCaseImpl
 import com.pdl.ticketdrop.usecase.reservation.ReserveSeatsUseCaseImpl
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
@@ -114,4 +117,7 @@ class UseCaseConfig {
     @Bean
     fun upsertPromoCodeUseCase(eventDao: EventDao, promoCodeDao: PromoCodeDao): UpsertPromoCodeUseCase =
         UpsertPromoCodeUseCaseImpl(eventDao, promoCodeDao)
+
+    @Bean
+    fun importVenueUseCase(venueDao: VenueDao): ImportVenueUseCase = ImportVenueUseCaseImpl(venueDao)
 }
