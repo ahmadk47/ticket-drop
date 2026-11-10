@@ -12,8 +12,8 @@ import jakarta.persistence.Table
 import java.time.Instant
 
 @Entity
-@Table(name = "event_seat")
-class EventSeatEntity(
+@Table(name = "TD_EVENT_SEAT")
+class TD_EventSeat(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
@@ -23,7 +23,7 @@ class EventSeatEntity(
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "seat_id", nullable = false)
-    var seat: SeatEntity? = null,
+    var seat: TD_Seat? = null,
 
     @Column(nullable = false)
     var status: String = "FREE",

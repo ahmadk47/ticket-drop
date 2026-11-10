@@ -103,26 +103,27 @@ ticket-drop/                              root aggregator, ${revision}
 ## 4. Data model (PostgreSQL)
 
 ```
-app_user         id, username UNIQUE, password_hash (BCrypt), role (CUSTOMER | ADMIN), created_at
+TD_APP_USER         id, username UNIQUE, password_hash (BCrypt), role (CUSTOMER | ADMIN), created_at
 
-venue            id, name, city, created_at
-venue_section    id, venue_id, name, price_tier
-seat             id, section_id, row_label, seat_number
+TD_VENUE            id, name, city, created_at
+TD_VENUE_SECTION    id, venue_id, name, price_tier
+TD_SEAT             id, section_id, row_label, seat_number
 
-event            id, venue_id, name, starts_at, sale_opens_at, status (DRAFT | ON_SALE | SOLD_OUT | CLOSED)
-event_price      id, event_id, price_tier, amount, currency
+TD_EVENT            id, venue_id, name, starts_at, sale_opens_at, status (DRAFT | ON_SALE | SOLD_OUT | CLOSED)
+TD_EVENT_PRICE      id, event_id, price_tier, amount, currency
 
-event_seat       id, event_id, seat_id, status (FREE | HELD | SOLD), held_by, hold_expires_at, order_id, version
+TD_EVENT_SEAT       id, event_id, seat_id, status (FREE | HELD | SOLD), held_by, hold_expires_at, order_id, version
                  UNIQUE(event_id, seat_id); INDEX(event_id, status); INDEX(hold_expires_at) WHERE status = 'HELD'
 
-customer_order   id, event_id, customer_ref, status (PENDING_PAYMENT | PAID | FAILED | EXPIRED),
+TD_CUSTOMER_ORDER   id, event_id, customer_ref, status (PENDING_PAYMENT | PAID | FAILED | EXPIRED),
                  total_amount, currency, payment_ref, created_at, updated_at
-order_item       id, order_id, event_seat_id, price
+TD_ORDER_ITEM       id, order_id, event_seat_id, price
 
-promo_code       id, event_id, code UNIQUE, discount_pct, max_uses, used_count
-integration_log  id, channel, direction, payload_ref, status, error, attempts, created_at
+TD_PROMO_CODE       id, event_id, code UNIQUE, discount_pct, max_uses, used_count
+TD_INTEGRATION_LOG  id, channel, direction, payload_ref, status, error, attempts, created_at
 ```
 
+- Tables carry the `TD_` prefix (Postgres stores them lower-case, e.g. `td_event`); JPA entities are named `TD_<Name>` (e.g. `TD_Event`, `TD_EventSeat`) with `@Table(name = "TD_...")`.
 - `customer_ref` holds the authenticated username from Phase 2 on (it was client-supplied in Phase 1).
 - Dev seed (`dev` context): users `admin` / `customer1..3` with known dev passwords, one venue, 400 seats, one event on sale.
 - `integration_log.attempts` records how many tries a message took (retry visibility).
@@ -130,7 +131,7 @@ integration_log  id, channel, direction, payload_ref, status, error, attempts, c
 ## 5. Oversell prevention
 
 ```sql
-UPDATE event_seat
+UPDATE TD_EVENT_SEAT
    SET status = 'HELD', held_by = :customerRef, hold_expires_at = :expiresAt, order_id = :orderId
  WHERE id = :eventSeatId AND event_id = :eventId AND status = 'FREE';
 ```

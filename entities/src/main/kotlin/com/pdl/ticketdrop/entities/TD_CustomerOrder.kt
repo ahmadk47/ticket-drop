@@ -13,8 +13,8 @@ import java.math.BigDecimal
 import java.time.Instant
 
 @Entity
-@Table(name = "customer_order")
-class CustomerOrderEntity(
+@Table(name = "TD_CUSTOMER_ORDER")
+class TD_CustomerOrder(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
@@ -45,5 +45,5 @@ class CustomerOrderEntity(
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
     @JoinColumn(name = "order_id", nullable = false)
-    var items: MutableList<OrderItemEntity> = mutableListOf(),
+    var items: MutableList<TD_OrderItem> = mutableListOf(),
 )

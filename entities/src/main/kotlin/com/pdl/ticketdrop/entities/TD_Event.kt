@@ -9,21 +9,24 @@ import jakarta.persistence.Table
 import java.time.Instant
 
 @Entity
-@Table(name = "app_user")
-class AppUserEntity(
+@Table(name = "TD_EVENT")
+class TD_Event(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    @Column(nullable = false, unique = true)
-    var username: String = "",
-
-    @Column(name = "password_hash", nullable = false)
-    var passwordHash: String = "",
+    @Column(name = "venue_id", nullable = false)
+    var venueId: Long = 0,
 
     @Column(nullable = false)
-    var role: String = "CUSTOMER",
+    var name: String = "",
 
-    @Column(name = "created_at", nullable = false)
-    var createdAt: Instant = Instant.EPOCH,
+    @Column(name = "starts_at", nullable = false)
+    var startsAt: Instant = Instant.EPOCH,
+
+    @Column(name = "sale_opens_at", nullable = false)
+    var saleOpensAt: Instant = Instant.EPOCH,
+
+    @Column(nullable = false)
+    var status: String = "DRAFT",
 )

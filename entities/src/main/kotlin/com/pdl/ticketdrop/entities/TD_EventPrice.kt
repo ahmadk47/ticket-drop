@@ -6,20 +6,24 @@ import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import java.math.BigDecimal
 
 @Entity
-@Table(name = "venue_section")
-class VenueSectionEntity(
+@Table(name = "TD_EVENT_PRICE")
+class TD_EventPrice(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    @Column(name = "venue_id", nullable = false)
-    var venueId: Long = 0,
-
-    @Column(nullable = false)
-    var name: String = "",
+    @Column(name = "event_id", nullable = false)
+    var eventId: Long = 0,
 
     @Column(name = "price_tier", nullable = false)
     var priceTier: String = "",
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    var amount: BigDecimal = BigDecimal.ZERO,
+
+    @Column(nullable = false, length = 3)
+    var currency: String = "",
 )

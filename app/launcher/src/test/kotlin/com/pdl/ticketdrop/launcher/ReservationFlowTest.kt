@@ -53,14 +53,14 @@ class ReservationFlowTest(
     @Test
     fun `reserving a taken seat returns 409 and leaves no orphan order`() {
         reserve(login("customer1", CUSTOMER_PASSWORD), 20)
-        val ordersBefore = jdbc.queryForObject("select count(*) from customer_order", Long::class.java)
+        val ordersBefore = jdbc.queryForObject("select count(*) from TD_CUSTOMER_ORDER", Long::class.java)
 
         val conflict = reserve(login("customer2", CUSTOMER_PASSWORD), 21, 20)
 
         assertThat(conflict.statusCode).isEqualTo(HttpStatus.CONFLICT)
         assertThat(conflict.body!!["seatIds"]).isEqualTo(listOf(20))
-        assertThat(jdbc.queryForObject("select count(*) from customer_order", Long::class.java)).isEqualTo(ordersBefore)
-        assertThat(jdbc.queryForObject("select status from event_seat where id = 21", String::class.java)).isEqualTo("FREE")
+        assertThat(jdbc.queryForObject("select count(*) from TD_CUSTOMER_ORDER", Long::class.java)).isEqualTo(ordersBefore)
+        assertThat(jdbc.queryForObject("select status from TD_EVENT_SEAT where id = 21", String::class.java)).isEqualTo("FREE")
     }
 
     @Test
@@ -85,7 +85,7 @@ class ReservationFlowTest(
 
         assertThat(wins).isEqualTo(1)
         assertThat(
-            jdbc.queryForObject("select count(*) from order_item where event_seat_id = ?", Long::class.java, seatId),
+            jdbc.queryForObject("select count(*) from TD_ORDER_ITEM where event_seat_id = ?", Long::class.java, seatId),
         ).isEqualTo(1)
     }
 

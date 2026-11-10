@@ -11,15 +11,15 @@ import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "seat")
-class SeatEntity(
+@Table(name = "TD_SEAT")
+class TD_Seat(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "section_id", nullable = false)
-    var section: VenueSectionEntity? = null,
+    var section: TD_VenueSection? = null,
 
     @Column(name = "row_label", nullable = false)
     var rowLabel: String = "",

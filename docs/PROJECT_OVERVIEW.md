@@ -147,6 +147,7 @@ Write the Phase 3 (Integration) plan.
 - Commit messages follow Conventional Commits: `feat|fix|docs|style|refactor|perf|test|chore|bug`.
 - No company names, packages or emails in this repo; author is `Ahmad Khalil <ahmadkhalil.af@gmail.com>` (set in the repo's local git config).
 - Keystores and passwords are generated locally and never committed.
+- Naming: JPA entities are `TD_<Name>` (e.g. `TD_EventSeat`), tables are `TD_*` (e.g. `TD_EVENT_SEAT`); new tables get the prefix from their first changeset.
 - Build through the Maven reactor (`mvn -pl <module> -am ...`), never from stale jars in `~/.m2`.
 - Ports: backend `8090` (HTTPS profile `8443`), payment mock `9443`, Postgres `5433`, Angular `4200` (8080 is taken locally).
 

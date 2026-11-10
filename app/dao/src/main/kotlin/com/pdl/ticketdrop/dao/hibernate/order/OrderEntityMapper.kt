@@ -4,8 +4,8 @@ import com.pdl.ticketdrop.dto.common.PriceDto
 import com.pdl.ticketdrop.dto.order.NewOrderDto
 import com.pdl.ticketdrop.dto.order.OrderDto
 import com.pdl.ticketdrop.dto.order.OrderItemDto
-import com.pdl.ticketdrop.entities.CustomerOrderEntity
-import com.pdl.ticketdrop.entities.OrderItemEntity
+import com.pdl.ticketdrop.entities.TD_CustomerOrder
+import com.pdl.ticketdrop.entities.TD_OrderItem
 import com.pdl.ticketdrop.enums.OrderStatus
 import org.springframework.stereotype.Component
 import java.time.Instant
@@ -13,7 +13,7 @@ import java.time.Instant
 @Component
 class OrderEntityMapper {
 
-    fun toEntity(order: NewOrderDto, createdAt: Instant) = CustomerOrderEntity(
+    fun toEntity(order: NewOrderDto, createdAt: Instant) = TD_CustomerOrder(
         eventId = order.eventId,
         customerRef = order.customerRef,
         status = OrderStatus.PENDING_PAYMENT.name,
@@ -21,10 +21,10 @@ class OrderEntityMapper {
         currency = order.total.currency,
         createdAt = createdAt,
         updatedAt = createdAt,
-        items = order.items.map { OrderItemEntity(eventSeatId = it.eventSeatId, price = it.price) }.toMutableList(),
+        items = order.items.map { TD_OrderItem(eventSeatId = it.eventSeatId, price = it.price) }.toMutableList(),
     )
 
-    fun toDto(entity: CustomerOrderEntity) = OrderDto(
+    fun toDto(entity: TD_CustomerOrder) = OrderDto(
         id = entity.id!!,
         eventId = entity.eventId,
         customerRef = entity.customerRef,
