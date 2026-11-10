@@ -125,7 +125,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 130 tests p
 
 - [x] Login, token interceptor, role guards
 - [x] Event list, seat map (polled every 2 s), reserve
-- [x] Checkout: hold countdown, pay, order status (promo codes at checkout not wired yet)
+- [x] Checkout: hold countdown, promo code, pay, order status
 - [x] Admin page: stats, integration log, attendance export
 
 ### Phase 5 — Quality and delivery

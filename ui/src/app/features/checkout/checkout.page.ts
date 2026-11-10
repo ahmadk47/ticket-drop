@@ -1,9 +1,10 @@
 import { CurrencyPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { interval, startWith, switchMap, takeWhile } from 'rxjs';
-import { Order } from '../../core/api.models';
+import { Order, PaymentAccepted } from '../../core/api.models';
 import { TicketApiService, problemDetail } from '../../core/ticket-api.service';
 
 const HOLD_MINUTES = 5;
@@ -11,7 +12,7 @@ const POLL_MS = 2000;
 
 @Component({
   selector: 'td-checkout-page',
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, FormsModule],
   template: `
     <h1>Checkout</h1>
     @if (order(); as o) {
@@ -22,8 +23,12 @@ const POLL_MS = 2000;
         @switch (o.status) {
           @case ('PENDING_PAYMENT') {
             <p>Seats held for <strong>{{ remaining() }}</strong></p>
-            @if (paying()) { <p>Waiting for the payment provider…</p> }
-            @else { <button type="button" (click)="pay()" [disabled]="remainingMs() <= 0">Pay now</button> }
+            @if (charged(); as c) {
+              <p>Charged {{ c.chargedAmount | currency: c.currency }} (incl. service fee). Waiting for the payment provider…</p>
+            } @else {
+              <label>Promo code <input name="promo" [(ngModel)]="promoCode" placeholder="optional" /></label>
+              <button type="button" (click)="pay()" [disabled]="paying() || remainingMs() <= 0">Pay now</button>
+            }
           }
           @case ('PAID') { <p class="ok">Paid. Your e-tickets have been issued.</p> }
           @case ('FAILED') { <p class="error">Payment failed; the seats were released.</p> }
@@ -49,7 +54,9 @@ export class CheckoutPage implements OnInit {
   private readonly now = signal(Date.now());
 
   readonly order = signal<Order | null>(null);
+  promoCode = '';
   readonly paying = signal(false);
+  readonly charged = signal<PaymentAccepted | null>(null);
   readonly error = signal<string | null>(null);
   readonly remainingMs = computed(() => Math.max(0, (this.expiresAt() ?? 0) - this.now()));
   readonly remaining = computed(() => {
@@ -76,7 +83,8 @@ export class CheckoutPage implements OnInit {
   pay(): void {
     this.paying.set(true);
     this.error.set(null);
-    this.api.pay(Number(this.orderId())).subscribe({
+    this.api.pay(Number(this.orderId()), this.promoCode.trim()).subscribe({
+      next: res => this.charged.set(res),
       error: err => {
         this.error.set(problemDetail(err, 'Payment could not be started'));
         this.paying.set(false);

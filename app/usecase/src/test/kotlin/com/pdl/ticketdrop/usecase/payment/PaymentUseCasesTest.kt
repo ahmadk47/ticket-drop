@@ -10,7 +10,10 @@ import com.pdl.ticketdrop.enums.SeatEventType
 import com.pdl.ticketdrop.enums.SeatStatus
 import com.pdl.ticketdrop.exception.InvalidOrderStateException
 import com.pdl.ticketdrop.exception.NotFoundException
+import com.pdl.ticketdrop.dto.promo.PromoCodeDto
+import com.pdl.ticketdrop.exception.ValidationException
 import com.pdl.ticketdrop.fakedao.order.FakeOrderDao
+import com.pdl.ticketdrop.fakedao.promo.FakePromoCodeDao
 import com.pdl.ticketdrop.fakedao.seat.FakeEventSeatDao
 import com.pdl.ticketdrop.fakeport.payment.FakePaymentPort
 import com.pdl.ticketdrop.fakeport.payment.FakeSeatEventPort
@@ -52,7 +55,8 @@ class PaymentUseCasesTest {
         listOf(10L, 11L).forEach { seatDao.tryHold(1, it, SeatHoldDto(id, "alice", now.plusSeconds(300))) }
     }
 
-    private val pay = PayOrderUseCaseImpl(orderDao, paymentPort)
+    private val promoCodes = FakePromoCodeDao().apply { upsert(PromoCodeDto(1, "LAUNCH-10", 10, 1)) }
+    private val pay = PayOrderUseCaseImpl(orderDao, promoCodes, paymentPort, BigDecimal("1.00"))
     private val confirm = ConfirmPurchaseUseCaseImpl(orderDao, seatDao, seatEvents, tickets, ticketPool, clock)
     private val fail = FailPurchaseUseCaseImpl(orderDao, seatDao, seatEvents, clock)
 
@@ -60,11 +64,12 @@ class PaymentUseCasesTest {
     fun stopPool() = ticketPool.shutdown()
 
     @Test
-    fun `pay sends the order total to the payment provider`() {
+    fun `pay charges the order total plus a service fee per seat`() {
         val res = pay.execute(PayOrderUseCaseReq(orderId, "alice"))
 
         assertThat(res.status).isEqualTo(OrderStatus.PENDING_PAYMENT)
-        assertThat(paymentPort.requests.single().amount).isEqualByComparingTo("300.00")
+        assertThat(res.charged.amount).isEqualByComparingTo("302.00")
+        assertThat(paymentPort.requests.single().amount).isEqualByComparingTo("302.00")
         assertThat(paymentPort.requests.single().customerRef).isEqualTo("alice")
     }
 
@@ -118,5 +123,14 @@ class PaymentUseCasesTest {
     @Test
     fun `confirm for an unknown order fails with not found`() {
         assertThatThrownBy { confirm.execute(ConfirmPurchaseUseCaseReq(999, "x")) }.isInstanceOf(NotFoundException::class.java)
+    }
+
+    @Test
+    fun `a promo code discounts the tickets before the fee and can only be used max-uses times`() {
+        val res = pay.execute(PayOrderUseCaseReq(orderId, "alice", "launch-10"))
+
+        assertThat(res.charged.amount).isEqualByComparingTo("272.00")
+        assertThatThrownBy { pay.execute(PayOrderUseCaseReq(orderId, "alice", "LAUNCH-10")) }
+            .isInstanceOf(ValidationException::class.java)
     }
 }

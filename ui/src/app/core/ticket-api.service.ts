@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EventStats, EventSummary, IntegrationLogEntry, Order, Reservation, Seat } from './api.models';
+import { EventStats, EventSummary, IntegrationLogEntry, Order, PaymentAccepted, Reservation, Seat } from './api.models';
 import { API_URL } from './config';
 
 @Injectable({ providedIn: 'root' })
@@ -16,8 +16,8 @@ export class TicketApiService {
     return this.http.post<Reservation>(`${API_URL}/events/${eventId}/reservations`, { seatIds });
   }
 
-  pay(orderId: number): Observable<{ orderId: number; status: string }> {
-    return this.http.post<{ orderId: number; status: string }>(`${API_URL}/orders/${orderId}/payment`, {});
+  pay(orderId: number, promoCode?: string): Observable<PaymentAccepted> {
+    return this.http.post<PaymentAccepted>(`${API_URL}/orders/${orderId}/payment`, { promoCode: promoCode || null });
   }
 
   order(orderId: number): Observable<Order> { return this.http.get<Order>(`${API_URL}/orders/${orderId}`); }

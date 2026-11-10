@@ -18,5 +18,8 @@ class PromoCodeHibernateDao(
         return existing == null
     }
 
+    override fun redeem(code: String, eventId: Long): Int? =
+        if (promoCodeRepository.redeemIfAvailable(code, eventId) == 1) promoCodeRepository.findByCode(code)?.discountPct else null
+
     override fun findByCode(code: String): PromoCodeDto? = promoCodeRepository.findByCode(code)?.let(promoCodeEntityMapper::toDto)
 }

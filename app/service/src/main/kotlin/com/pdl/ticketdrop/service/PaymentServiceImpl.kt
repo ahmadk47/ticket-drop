@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 class PaymentServiceImpl(private val payOrderUseCase: PayOrderUseCase) : PaymentService {
 
-    @Transactional(readOnly = true)
-    override fun pay(orderId: Long, requesterRef: String): PayOrderUseCaseRes =
-        payOrderUseCase.execute(PayOrderUseCaseReq(orderId, requesterRef))
+    @Transactional
+    override fun pay(orderId: Long, requesterRef: String, promoCode: String?): PayOrderUseCaseRes =
+        payOrderUseCase.execute(PayOrderUseCaseReq(orderId, requesterRef, promoCode))
 }

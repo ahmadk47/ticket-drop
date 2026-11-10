@@ -15,3 +15,4 @@ export interface IntegrationLogEntry {
   id: number; createdAt: string; channel: string; direction: string;
   payloadRef: string | null; status: string; error: string | null; attempts: number;
 }
+export interface PaymentAccepted { orderId: number; status: string; chargedAmount: number; currency: string; }

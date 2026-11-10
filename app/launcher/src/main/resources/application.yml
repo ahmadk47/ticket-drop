@@ -24,6 +24,8 @@ spring:
 
 ticketdrop:
   hold-ttl: PT5M
+  pricing:
+    service-fee-per-seat: 1.00
   holds:
     expiry-check-period: 10s
     expiry-check-delay: 10s

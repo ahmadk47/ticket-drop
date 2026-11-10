@@ -60,18 +60,19 @@ class OrderControllerTest {
 
     @Test
     fun `accepts a payment with 202`() {
-        every { paymentService.pay(42, "alice") } returns PayOrderUseCaseRes(42, OrderStatus.PENDING_PAYMENT)
+        every { paymentService.pay(42, "alice", null) } returns PayOrderUseCaseRes(42, OrderStatus.PENDING_PAYMENT, PriceDto(BigDecimal("302.00"), "JOD"))
 
         mockMvc.post("/orders/42/payment") { principal = alice }.andExpect {
             status { isAccepted() }
             jsonPath("\$.orderId") { value(42) }
             jsonPath("\$.status") { value("PENDING_PAYMENT") }
+            jsonPath("\$.chargedAmount") { value(302.00) }
         }
     }
 
     @Test
     fun `paying a settled order is 409`() {
-        every { paymentService.pay(42, "alice") } throws InvalidOrderStateException(42, OrderStatus.PAID)
+        every { paymentService.pay(42, "alice", null) } throws InvalidOrderStateException(42, OrderStatus.PAID)
 
         mockMvc.post("/orders/42/payment") { principal = alice }.andExpect {
             status { isConflict() }
