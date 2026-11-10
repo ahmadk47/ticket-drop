@@ -47,4 +47,22 @@ class EventSeatHibernateDaoTest(
         assertThat(seatDao.tryHold(2, 6, hold)).isFalse()
         assertThat(seatDao.findByIds(1, listOf(5)).single().status).isEqualTo(SeatStatus.HELD)
     }
+
+    @Test
+    fun `sells and releases only the seats held by an order`() {
+        val now = Instant.parse("2026-11-01T10:00:00Z")
+        fun order() = orderDao.create(NewOrderDto(1, "alice", PriceDto(BigDecimal.TEN, "JOD"), emptyList()), now)
+        val paid = order()
+        val failed = order()
+        seatDao.tryHold(1, 60, SeatHoldDto(paid, "alice", now.plusSeconds(300)))
+        seatDao.tryHold(1, 61, SeatHoldDto(failed, "alice", now.plusSeconds(300)))
+
+        assertThat(seatDao.markSoldForOrder(paid)).isEqualTo(1)
+        assertThat(seatDao.releaseForOrder(failed)).isEqualTo(1)
+        assertThat(seatDao.releaseForOrder(paid)).isEqualTo(0)
+
+        val seats = seatDao.findByIds(1, listOf(60, 61)).associateBy { it.id }
+        assertThat(seats.getValue(60).status).isEqualTo(SeatStatus.SOLD)
+        assertThat(seats.getValue(61).status).isEqualTo(SeatStatus.FREE)
+    }
 }

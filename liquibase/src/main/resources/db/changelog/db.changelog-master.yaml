@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/101-dev-users.sql
   - include:
       file: db/changelog/004-td-table-prefix.sql
+  - include:
+      file: db/changelog/005-integration-log-attempts.sql

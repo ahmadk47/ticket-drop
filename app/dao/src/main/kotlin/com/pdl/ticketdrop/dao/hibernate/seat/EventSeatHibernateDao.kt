@@ -21,4 +21,8 @@ class EventSeatHibernateDao(
 
     override fun tryHold(eventId: Long, eventSeatId: Long, hold: SeatHoldDto): Boolean =
         eventSeatRepository.holdIfFree(eventId, eventSeatId, hold.orderId, hold.customerRef, hold.expiresAt) == 1
+
+    override fun markSoldForOrder(orderId: Long): Int = eventSeatRepository.markSoldForOrder(orderId)
+
+    override fun releaseForOrder(orderId: Long): Int = eventSeatRepository.releaseForOrder(orderId)
 }

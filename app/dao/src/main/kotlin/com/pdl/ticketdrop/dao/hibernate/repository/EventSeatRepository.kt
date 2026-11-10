@@ -28,4 +28,15 @@ interface EventSeatRepository : JpaRepository<TD_EventSeat, Long> {
             "where es.id = :id and es.eventId = :eventId and es.status = 'FREE'",
     )
     fun holdIfFree(eventId: Long, id: Long, orderId: Long, heldBy: String, expiresAt: Instant): Int
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update TD_EventSeat es set es.status = 'SOLD' where es.orderId = :orderId and es.status = 'HELD'")
+    fun markSoldForOrder(orderId: Long): Int
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(
+        "update TD_EventSeat es set es.status = 'FREE', es.heldBy = null, es.holdExpiresAt = null, es.orderId = null " +
+            "where es.orderId = :orderId and es.status = 'HELD'",
+    )
+    fun releaseForOrder(orderId: Long): Int
 }

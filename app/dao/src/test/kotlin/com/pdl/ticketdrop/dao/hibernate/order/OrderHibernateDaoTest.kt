@@ -28,4 +28,14 @@ class OrderHibernateDaoTest(@Autowired private val orderDao: OrderHibernateDao) 
         assertThat(order.createdAt).isEqualTo(now)
         assertThat(orderDao.findById(999_999)).isNull()
     }
+
+    @Test
+    fun `updates status only from the expected state`() {
+        val now = Instant.parse("2026-11-01T10:00:00Z")
+        val id = orderDao.create(NewOrderDto(1, "alice", PriceDto(BigDecimal.TEN, "JOD"), emptyList()), now)
+
+        assertThat(orderDao.updateStatus(id, OrderStatus.PENDING_PAYMENT, OrderStatus.PAID, "pay-1", now)).isTrue()
+        assertThat(orderDao.updateStatus(id, OrderStatus.PENDING_PAYMENT, OrderStatus.FAILED, null, now)).isFalse()
+        assertThat(orderDao.findById(id)!!.status).isEqualTo(OrderStatus.PAID)
+    }
 }

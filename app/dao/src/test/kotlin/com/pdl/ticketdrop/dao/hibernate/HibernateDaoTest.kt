@@ -2,6 +2,8 @@ package com.pdl.ticketdrop.dao.hibernate
 
 import com.pdl.ticketdrop.dao.hibernate.event.EventEntityMapper
 import com.pdl.ticketdrop.dao.hibernate.event.EventHibernateDao
+import com.pdl.ticketdrop.dao.hibernate.integration.IntegrationLogEntityMapper
+import com.pdl.ticketdrop.dao.hibernate.integration.IntegrationLogHibernateDao
 import com.pdl.ticketdrop.dao.hibernate.eventprice.EventPriceEntityMapper
 import com.pdl.ticketdrop.dao.hibernate.eventprice.EventPriceHibernateDao
 import com.pdl.ticketdrop.dao.hibernate.order.OrderEntityMapper
@@ -24,5 +26,6 @@ import org.springframework.context.annotation.Import
     EventPriceHibernateDao::class, EventPriceEntityMapper::class,
     OrderHibernateDao::class, OrderEntityMapper::class,
     UserHibernateDao::class, UserEntityMapper::class,
+    IntegrationLogHibernateDao::class, IntegrationLogEntityMapper::class,
 )
 abstract class HibernateDaoTest

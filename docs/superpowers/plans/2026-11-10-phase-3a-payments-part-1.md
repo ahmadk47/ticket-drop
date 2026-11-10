@@ -525,7 +525,7 @@ Pause for review.
 - Create: `app/dao/src/main/kotlin/com/pdl/ticketdrop/dao/hibernate/repository/IntegrationLogRepository.kt`
 - Modify: `app/dao/src/main/kotlin/com/pdl/ticketdrop/dao/hibernate/order/OrderHibernateDao.kt`
 - Modify: `app/dao/src/main/kotlin/com/pdl/ticketdrop/dao/hibernate/seat/EventSeatHibernateDao.kt`
-- Create: `app/dao/src/main/kotlin/com/pdl/ticketdrop/dao/hibernate/integration/TD_IntegrationLogMapper.kt`
+- Create: `app/dao/src/main/kotlin/com/pdl/ticketdrop/dao/hibernate/integration/IntegrationLogEntityMapper.kt`
 - Create: `app/dao/src/main/kotlin/com/pdl/ticketdrop/dao/hibernate/integration/IntegrationLogHibernateDao.kt`
 - Modify: `app/dao/src/test/kotlin/com/pdl/ticketdrop/dao/hibernate/HibernateDaoTest.kt` (import the two new classes)
 - Test: `app/dao/src/test/kotlin/com/pdl/ticketdrop/dao/hibernate/order/OrderHibernateDaoTest.kt` (add test)
@@ -545,6 +545,7 @@ Pause for review.
 
 --changeset ahmadk47:006-integration-log-attempts
 ALTER TABLE TD_INTEGRATION_LOG ADD COLUMN attempts INT NOT NULL DEFAULT 1;
+ALTER TABLE TD_INTEGRATION_LOG ALTER COLUMN channel TYPE VARCHAR(100);
 ```
 
 In `db.changelog-master.yaml` add at the end (after `004-td-table-prefix.sql`, so the table already has its `TD_` name):
@@ -600,7 +601,7 @@ class TD_IntegrationLog(
 
 - [ ] **Step 2: Write the failing DAO tests**
 
-In `HibernateDaoTest.kt` add the imports `com.pdl.ticketdrop.dao.hibernate.integration.TD_IntegrationLogMapper`, `com.pdl.ticketdrop.dao.hibernate.integration.IntegrationLogHibernateDao` and append `IntegrationLogHibernateDao::class, TD_IntegrationLogMapper::class,` to `@Import`.
+In `HibernateDaoTest.kt` add the imports `com.pdl.ticketdrop.dao.hibernate.integration.IntegrationLogEntityMapper`, `com.pdl.ticketdrop.dao.hibernate.integration.IntegrationLogHibernateDao` and append `IntegrationLogHibernateDao::class, IntegrationLogEntityMapper::class,` to `@Import`.
 
 Add to `OrderHibernateDaoTest` (class body; extra import `com.pdl.ticketdrop.enums.OrderStatus` is already there):
 
@@ -730,7 +731,7 @@ Add to `EventSeatHibernateDao`:
     override fun releaseForOrder(orderId: Long): Int = eventSeatRepository.releaseForOrder(orderId)
 ```
 
-`app/dao/src/main/kotlin/com/pdl/ticketdrop/dao/hibernate/integration/TD_IntegrationLogMapper.kt`
+`app/dao/src/main/kotlin/com/pdl/ticketdrop/dao/hibernate/integration/IntegrationLogEntityMapper.kt`
 
 ```kotlin
 package com.pdl.ticketdrop.dao.hibernate.integration
@@ -740,7 +741,7 @@ import com.pdl.ticketdrop.entities.TD_IntegrationLog
 import org.springframework.stereotype.Component
 
 @Component
-class TD_IntegrationLogMapper {
+class IntegrationLogEntityMapper {
 
     fun toEntity(entry: IntegrationLogDto) = TD_IntegrationLog(
         channel = entry.channel,
@@ -768,7 +769,7 @@ import org.springframework.transaction.annotation.Transactional
 @Component
 class IntegrationLogHibernateDao(
     private val integrationLogRepository: IntegrationLogRepository,
-    private val integrationLogEntityMapper: TD_IntegrationLogMapper,
+    private val integrationLogEntityMapper: IntegrationLogEntityMapper,
 ) : IntegrationLogDao {
 
     /** Own transaction: a log entry must survive even when the caller's work rolls back. */

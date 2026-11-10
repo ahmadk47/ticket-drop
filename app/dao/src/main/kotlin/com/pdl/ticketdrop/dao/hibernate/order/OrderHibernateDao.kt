@@ -4,6 +4,7 @@ import com.pdl.ticketdrop.dao.OrderDao
 import com.pdl.ticketdrop.dao.hibernate.repository.CustomerOrderRepository
 import com.pdl.ticketdrop.dto.order.NewOrderDto
 import com.pdl.ticketdrop.dto.order.OrderDto
+import com.pdl.ticketdrop.enums.OrderStatus
 import org.springframework.stereotype.Component
 import java.time.Instant
 
@@ -18,4 +19,7 @@ class OrderHibernateDao(
 
     override fun findById(id: Long): OrderDto? =
         customerOrderRepository.findWithItemsById(id)?.let(orderEntityMapper::toDto)
+
+    override fun updateStatus(orderId: Long, from: OrderStatus, to: OrderStatus, paymentRef: String?, at: Instant): Boolean =
+        customerOrderRepository.updateStatusIf(orderId, from.name, to.name, paymentRef, at) == 1
 }
