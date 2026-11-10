@@ -25,6 +25,12 @@ java -jar app/launcher/target/launcher-1.0-SNAPSHOT.jar --spring.profiles.active
 
 Dev users: `admin` / `admin-pass`, `customer1` and `customer2` / `customer-pass`. Tests need Docker (Testcontainers).
 
+## Front end
+
+```bash
+cd ui && npm install && npx ng serve      # http://localhost:4200 (talks to the backend on 8090 via CORS)
+```
+
 ## Try it
 
 ```bash

@@ -76,7 +76,7 @@ Phase 2 plan: [part 1](superpowers/plans/2026-11-10-phase-2-security-part-1.md) 
 | 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | done |
 | 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | done |
 | 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | done |
-| 4 Angular | login, seat map, checkout, admin page | not started |
+| 4 Angular | login, seat map, checkout, admin page | done |
 | 5 Quality + delivery | integration tests, K6, pricing refactor, artifacts + CI, patterns doc | not started |
 
 Each phase gets its own detailed plan when it starts.
@@ -123,10 +123,10 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 130 tests p
 
 ### Phase 4 — Angular
 
-- [ ] Login, token interceptor, role guards
-- [ ] Event list, seat map (polled every 2 s), reserve
-- [ ] Checkout: hold countdown, promo code, pay, order status
-- [ ] Admin page: stats + integration log
+- [x] Login, token interceptor, role guards
+- [x] Event list, seat map (polled every 2 s), reserve
+- [x] Checkout: hold countdown, pay, order status (promo codes at checkout not wired yet)
+- [x] Admin page: stats, integration log, attendance export
 
 ### Phase 5 — Quality and delivery
 
@@ -138,7 +138,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 130 tests p
 
 ### Next up
 
-Phase 4: Angular UI.
+Phase 5: integration-tests module, K6, pricing refactor, Jib + GitHub Actions, PATTERNS.md.
 
 ---
 

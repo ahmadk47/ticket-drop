@@ -1,0 +1,8 @@
+header { display: flex; align-items: center; gap: 1rem; padding: .75rem 1.25rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { font-weight: 700; text-decoration: none; color: var(--accent); }
+nav { display: flex; gap: .75rem; }
+nav a { text-decoration: none; color: var(--muted); }
+nav a.active { color: var(--text); font-weight: 600; }
+.spacer { flex: 1; }
+.user { color: var(--muted); }
+main { max-width: 64rem; margin: 0 auto; padding: 1.25rem; }

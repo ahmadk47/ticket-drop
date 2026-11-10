@@ -1,0 +1,15 @@
+<header>
+  <a class="brand" routerLink="/events">Ticket Drop</a>
+  <nav>
+    <a routerLink="/events" routerLinkActive="active">Events</a>
+    @if (auth.role() === 'ADMIN') { <a routerLink="/admin" routerLinkActive="active">Admin</a> }
+  </nav>
+  <span class="spacer"></span>
+  @if (auth.isLoggedIn()) {
+    <span class="user">{{ auth.username() }}</span>
+    <button type="button" class="link" (click)="logout()">Sign out</button>
+  } @else {
+    <a routerLink="/login">Sign in</a>
+  }
+</header>
+<main><router-outlet /></main>
