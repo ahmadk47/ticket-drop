@@ -74,7 +74,7 @@ Phase 2 plan: [part 1](superpowers/plans/2026-11-10-phase-2-security-part-1.md) 
 | Phase | What it delivers | State |
 |---|---|---|
 | 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | done |
-| 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | 2 of 5 tasks done |
+| 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | 3 of 5 tasks done |
 | 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | not started |
 | 4 Angular | login, seat map, checkout, admin page | not started |
 | 5 Quality + delivery | integration tests, K6, pricing refactor, artifacts + CI, patterns doc | not started |
@@ -83,7 +83,7 @@ Each phase gets its own detailed plan when it starts.
 
 ### Phase 1 — Foundation
 
-Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 46 tests pass; every commit builds on its own; the app runs locally.
+Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 57 tests pass; every commit builds on its own; the app runs locally.
 
 - [x] Maven skeleton and core contracts — `5ebb71b`
 - [x] In-memory fake DAOs for unit tests — `83afdf9`
@@ -102,7 +102,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 46 tests pa
 - [ ] `POST /auth/login` issuing RS256 JWTs signed with the JKS key
 - [ ] Spring Security resource server: public browsing, `CUSTOMER` for reserve/pay/orders, `ADMIN` for `/admin/**`
 - [ ] Orders tied to the logged-in user; customers only see their own orders
-- [ ] CORS for `http://localhost:4200`
+- [x] CORS for `http://localhost:4200`
 - [ ] Optional `https` profile (backend TLS on 8443 from JKS)
 - [ ] Security tests: 401 / 403, ownership, CORS preflight
 
@@ -136,7 +136,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 46 tests pa
 
 ### Next up
 
-Phase 2 Task 3 (security module: JKS keys, JWT, BCrypt, role rules, CORS).
+Phase 2 Task 4 (login endpoint, caller-owned orders, secured launcher).
 
 ---
 

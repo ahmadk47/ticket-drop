@@ -20,6 +20,7 @@
         <module>usecase</module>
         <module>dao</module>
         <module>service</module>
+        <module>security</module>
         <module>controller</module>
         <module>launcher</module>
     </modules>
