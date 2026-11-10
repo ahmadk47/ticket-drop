@@ -74,7 +74,7 @@ Phase 2 plan: [part 1](superpowers/plans/2026-11-10-phase-2-security-part-1.md) 
 | Phase | What it delivers | State |
 |---|---|---|
 | 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | done |
-| 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | not started |
+| 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | 1 of 5 tasks done |
 | 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | not started |
 | 4 Angular | login, seat map, checkout, admin page | not started |
 | 5 Quality + delivery | integration tests, K6, pricing refactor, artifacts + CI, patterns doc | not started |
@@ -83,7 +83,7 @@ Each phase gets its own detailed plan when it starts.
 
 ### Phase 1 — Foundation
 
-Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 41 tests pass; every commit builds on its own; the app runs locally.
+Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 42 tests pass; every commit builds on its own; the app runs locally.
 
 - [x] Maven skeleton and core contracts — `5ebb71b`
 - [x] In-memory fake DAOs for unit tests — `83afdf9`
@@ -97,7 +97,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 41 tests pa
 
 ### Phase 2 — Security
 
-- [ ] `app_user` table + dev users (admin, customers) with BCrypt passwords
+- [x] `app_user` table + dev users (admin, customers) with BCrypt passwords
 - [ ] `scripts/generate-keystores.sh`: JWT key pair, backend TLS cert, payment-mock cert, truststore (all JKS, never committed)
 - [ ] `POST /auth/login` issuing RS256 JWTs signed with the JKS key
 - [ ] Spring Security resource server: public browsing, `CUSTOMER` for reserve/pay/orders, `ADMIN` for `/admin/**`
@@ -136,7 +136,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 41 tests pa
 
 ### Next up
 
-Phase 2 Task 1 (users: schema, entity, DAO).
+Phase 2 Task 2 (login use case, token and password ports, auth service).
 
 ---
 

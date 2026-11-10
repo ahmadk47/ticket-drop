@@ -8,6 +8,8 @@ import com.pdl.ticketdrop.dao.hibernate.order.OrderEntityMapper
 import com.pdl.ticketdrop.dao.hibernate.order.OrderHibernateDao
 import com.pdl.ticketdrop.dao.hibernate.seat.EventSeatEntityMapper
 import com.pdl.ticketdrop.dao.hibernate.seat.EventSeatHibernateDao
+import com.pdl.ticketdrop.dao.hibernate.user.UserEntityMapper
+import com.pdl.ticketdrop.dao.hibernate.user.UserHibernateDao
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.context.annotation.Import
@@ -21,5 +23,6 @@ import org.springframework.context.annotation.Import
     EventSeatHibernateDao::class, EventSeatEntityMapper::class,
     EventPriceHibernateDao::class, EventPriceEntityMapper::class,
     OrderHibernateDao::class, OrderEntityMapper::class,
+    UserHibernateDao::class, UserEntityMapper::class,
 )
 abstract class HibernateDaoTest
