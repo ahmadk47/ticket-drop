@@ -4,7 +4,6 @@ import com.pdl.ticketdrop.service.HoldService
 import org.apache.camel.builder.RouteBuilder
 import org.springframework.stereotype.Component
 
-/** Periodically expires unpaid orders whose 5-minute seat hold ran out. */
 @Component
 class HoldExpiryRoute(private val holdService: HoldService) : RouteBuilder() {
 

@@ -39,7 +39,6 @@ const REFRESH_MS = 2000;
   `,
 })
 export class SeatMapPage implements OnInit {
-  /** Route parameter (component input binding). */
   readonly id = input.required<string>();
 
   private readonly api = inject(TicketApiService);
@@ -60,7 +59,6 @@ export class SeatMapPage implements OnInit {
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(seats => {
       this.seats.set(seats);
-      // Drop selections someone else grabbed in the meantime.
       const free = new Set(seats.filter(s => s.status === 'FREE').map(s => s.id));
       this.selected.update(sel => new Set([...sel].filter(id => free.has(id))));
     });

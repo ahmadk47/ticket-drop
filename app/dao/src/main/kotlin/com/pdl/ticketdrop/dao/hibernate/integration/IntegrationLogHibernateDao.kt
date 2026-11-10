@@ -15,7 +15,6 @@ class IntegrationLogHibernateDao(
     private val integrationLogEntityMapper: IntegrationLogEntityMapper,
 ) : IntegrationLogDao {
 
-    /** Own transaction: a log entry must survive even when the caller's work rolls back. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     override fun record(entry: IntegrationLogDto) {
         integrationLogRepository.save(integrationLogEntityMapper.toEntity(entry))

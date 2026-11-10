@@ -16,10 +16,8 @@ class JwtIssuer(
     private val properties: JwtProperties,
     private val clock: Clock,
 ) : TokenIssuerPort {
-
     override fun issue(user: UserDto): IssuedTokenDto {
-        // JWT timestamps are whole seconds; truncate so the returned expiry equals the token's exp claim.
-        val now = clock.instant().truncatedTo(ChronoUnit.SECONDS)
+        val now = nowInWholeSecondsLikeJwtClaims()
         val expiresAt = now.plus(properties.ttl)
         val claims = JwtClaimsSet.builder()
             .issuer(properties.issuer)
@@ -32,6 +30,8 @@ class JwtIssuer(
         val token = encoder.encode(JwtEncoderParameters.from(header, claims)).tokenValue
         return IssuedTokenDto(token, expiresAt)
     }
+
+    private fun nowInWholeSecondsLikeJwtClaims() = clock.instant().truncatedTo(ChronoUnit.SECONDS)
 
     companion object {
         const val ROLE_CLAIM = "role"

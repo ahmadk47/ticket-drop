@@ -42,7 +42,6 @@ class ConfirmPurchaseUseCaseImpl(
         return ConfirmPurchaseUseCaseRes(applied = true, ticketCount = tickets.size)
     }
 
-    /** One task per seat on the ticket pool; join keeps the order of the seats. */
     private fun generateInParallel(order: OrderDto, seats: List<EventSeatDto>, paymentRef: String): List<ETicketDto> =
         seats.map { seat -> CompletableFuture.supplyAsync({ ticketFor(order, seat, paymentRef) }, ticketExecutor) }
             .map { it.join() }

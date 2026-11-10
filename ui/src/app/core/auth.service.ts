@@ -8,7 +8,6 @@ interface Session { token: string; username: string; role: Role; expiresAt: stri
 
 const STORAGE_KEY = 'ticketdrop.session';
 
-/** Holds the JWT in memory and sessionStorage (cleared when the tab closes). */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);

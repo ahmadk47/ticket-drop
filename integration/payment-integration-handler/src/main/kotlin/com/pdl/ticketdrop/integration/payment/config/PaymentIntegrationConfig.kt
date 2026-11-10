@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Configuration
 @EnableConfigurationProperties(PaymentProperties::class)
 class PaymentIntegrationConfig {
 
-    /** Trusts the payment provider's certificate from the truststore JKS; an untrusted cert fails the TLS handshake. */
     @Bean(PAYMENT_SSL_CONTEXT)
     @ConditionalOnExpression("!'\${ticketdrop.payment.truststore-path:}'.isEmpty()")
     fun paymentSslContext(properties: PaymentProperties) = SSLContextParameters().apply {

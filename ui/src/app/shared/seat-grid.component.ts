@@ -4,7 +4,6 @@ import { Seat } from '../core/api.models';
 interface Row { label: string; seats: Seat[]; }
 interface Section { name: string; tier: string; rows: Row[]; }
 
-/** SVG-free seat grid: one button per seat, grouped by section and row. */
 @Component({
   selector: 'td-seat-grid',
   template: `

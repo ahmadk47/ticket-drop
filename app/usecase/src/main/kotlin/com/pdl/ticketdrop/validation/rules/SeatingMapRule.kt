@@ -20,7 +20,6 @@ class SeatingMapRule : Validator<ImportVenueUseCaseReq> {
     }
 
     companion object {
-        /** Rows are labelled A-Z. */
         const val MAX_ROWS = 26
         const val MAX_SEATS_PER_ROW = 100
     }

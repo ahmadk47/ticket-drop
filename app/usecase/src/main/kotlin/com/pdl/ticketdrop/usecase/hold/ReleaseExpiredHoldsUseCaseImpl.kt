@@ -19,7 +19,6 @@ class ReleaseExpiredHoldsUseCaseImpl(
     override fun execute(): ReleaseExpiredHoldsUseCaseRes {
         val now = clock.instant()
         val expired = eventSeatDao.findOrderIdsWithExpiredHolds(now).filter { orderId ->
-            // Conditional: an order paid a moment ago keeps its seats.
             orderDao.updateStatus(orderId, OrderStatus.PENDING_PAYMENT, OrderStatus.EXPIRED, null, now)
         }
         expired.forEach { orderId ->

@@ -8,7 +8,6 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 
-/** Standalone MockMvc with Spring Boot's JSON defaults (ISO-8601 dates). */
 fun standaloneMockMvc(vararg controllers: Any): MockMvc {
     val objectMapper = Jackson2ObjectMapperBuilder.json()
         .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)

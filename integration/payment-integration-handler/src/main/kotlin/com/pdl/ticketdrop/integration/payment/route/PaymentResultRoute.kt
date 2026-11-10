@@ -8,7 +8,6 @@ import com.pdl.ticketdrop.integration.payment.config.PaymentProperties
 import org.apache.camel.builder.RouteBuilder
 import org.springframework.stereotype.Component
 
-/** Provider results from Artemis → dispatcher. Parsing failures are redelivered by the broker. */
 @Component
 class PaymentResultRoute(
     private val properties: PaymentProperties,

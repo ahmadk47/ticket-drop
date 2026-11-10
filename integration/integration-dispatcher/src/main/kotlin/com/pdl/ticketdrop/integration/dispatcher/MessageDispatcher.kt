@@ -13,11 +13,6 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
 import kotlin.reflect.KClass
 
-/**
- * Routes each inbound message to the handler registered for its type and runs it on that
- * handler's pool, so one busy message type cannot starve the others. Applies the handler's
- * retry policy, logs every outcome and dead-letters what fails for good.
- */
 class MessageDispatcher(
     handlers: List<MessageHandler<*>>,
     private val pools: Map<String, Executor>,
@@ -43,7 +38,7 @@ class MessageDispatcher(
         var attempt = 1
         while (true) {
             try {
-                @Suppress("UNCHECKED_CAST") // the registry key guarantees the handler matches the message type
+                @Suppress("UNCHECKED_CAST")
                 (handler as MessageHandler<InboundMessage>).handle(message)
                 log(message, IntegrationStatus.SUCCESS, null, attempt)
                 return DispatchOutcome.HANDLED

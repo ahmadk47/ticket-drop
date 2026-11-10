@@ -35,7 +35,6 @@ class SecurityConfig {
             .oauth2ResourceServer { it.jwt { jwt -> jwt.jwtAuthenticationConverter(roleConverter()) } }
             .build()
 
-    /** Maps the JWT `role` claim to a single Spring authority, e.g. ROLE_CUSTOMER. */
     private fun roleConverter() = JwtAuthenticationConverter().apply {
         setJwtGrantedAuthoritiesConverter { jwt ->
             listOfNotNull<GrantedAuthority>(

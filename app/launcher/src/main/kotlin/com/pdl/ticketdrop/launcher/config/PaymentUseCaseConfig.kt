@@ -24,7 +24,6 @@ class PaymentUseCaseConfig {
     @Bean
     fun payOrderUseCase(orderDao: OrderDao, paymentPort: PaymentPort): PayOrderUseCase = PayOrderUseCaseImpl(orderDao, paymentPort)
 
-    /** Runs on a payments-pool thread and fans ticket generation out to the imports pool, so it never waits on its own pool. */
     @Bean
     fun confirmPurchaseUseCase(
         orderDao: OrderDao,

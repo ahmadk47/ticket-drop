@@ -20,7 +20,6 @@ interface EventSeatRepository : JpaRepository<TD_EventSeat, Long> {
     )
     fun findByEventAndIdsWithSeat(eventId: Long, ids: Collection<Long>): List<TD_EventSeat>
 
-    /** Oversell guard: only one concurrent caller can move a FREE seat to HELD. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(
         "update TD_EventSeat es set es.status = 'HELD', es.heldBy = :heldBy, " +

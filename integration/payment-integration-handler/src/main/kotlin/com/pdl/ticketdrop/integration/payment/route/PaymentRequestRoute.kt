@@ -17,7 +17,6 @@ import org.apache.camel.Exchange
 import org.apache.camel.model.OnExceptionDefinition
 import org.springframework.stereotype.Component
 
-/** seda:payments → JSON → HTTPS POST to the provider, with transport retry; gives up by failing the order. */
 @Component
 class PaymentRequestRoute(
     retry: TransportRetryProperties,

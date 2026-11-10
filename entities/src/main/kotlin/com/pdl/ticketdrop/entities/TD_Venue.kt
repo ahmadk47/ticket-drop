@@ -21,7 +21,6 @@ class TD_Venue(
     @Column(nullable = false)
     var city: String = "",
 
-    /** Filled by the database default. */
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     var createdAt: Instant? = null,
 )

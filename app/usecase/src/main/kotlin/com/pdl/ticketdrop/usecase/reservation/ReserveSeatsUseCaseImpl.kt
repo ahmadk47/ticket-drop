@@ -32,7 +32,6 @@ class ReserveSeatsUseCaseImpl(
     private val requestValidator: Validator<ReserveSeatsUseCaseReq> = ReserveSeatsValidator(),
     private val eventOnSaleRule: Validator<EventDto> = EventOnSaleRule(clock),
 ) : ReserveSeatsUseCase {
-
     override fun execute(request: ReserveSeatsUseCaseReq): ReserveSeatsUseCaseRes {
         requestValidator.validate(request)
         val now = clock.instant()
@@ -50,9 +49,8 @@ class ReserveSeatsUseCaseImpl(
         val items = seats.map { OrderItemDto(it.id, prices.getValue(it.id).amount) }
         val orderId = orderDao.create(NewOrderDto(event.id, request.customerRef, total, items), now)
 
-        // Ascending id order keeps concurrent multi-seat holds from deadlocking in the DB.
         val hold = SeatHoldDto(orderId, request.customerRef, now.plus(holdTtl))
-        val unavailable = request.eventSeatIds.sorted().filterNot { eventSeatDao.tryHold(event.id, it, hold) }
+        val unavailable = inDeadlockSafeOrder(request.eventSeatIds).filterNot { eventSeatDao.tryHold(event.id, it, hold) }
         if (unavailable.isNotEmpty()) throw SeatUnavailableException(unavailable)
 
         return ReserveSeatsUseCaseRes(orderId, hold.expiresAt, total)
@@ -71,4 +69,6 @@ class ReserveSeatsUseCaseImpl(
         if (prices.any { it.currency != currency }) throw ValidationException("Mixed currencies in one order")
         return PriceDto(prices.sumOf { it.amount }, currency)
     }
+
+    private fun inDeadlockSafeOrder(eventSeatIds: List<Long>) = eventSeatIds.sorted()
 }

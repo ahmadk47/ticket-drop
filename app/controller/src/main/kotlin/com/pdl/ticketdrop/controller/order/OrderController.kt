@@ -28,7 +28,6 @@ class OrderController(
     fun getOrder(@PathVariable orderId: Long, principal: Principal): OrderResponse =
         orderResponseFormatter.format(orderService.getOrder(orderId, principal.name))
 
-    /** Asynchronous: the outcome shows up later on GET /orders/{orderId}. */
     @PostMapping("/{orderId}/payment")
     @ResponseStatus(HttpStatus.ACCEPTED)
     fun payOrder(@PathVariable orderId: Long, principal: Principal): PaymentAcceptedResponse =

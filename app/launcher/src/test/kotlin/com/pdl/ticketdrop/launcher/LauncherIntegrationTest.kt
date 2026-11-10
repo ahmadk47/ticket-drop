@@ -18,7 +18,6 @@ import org.testcontainers.utility.DockerImageName
 import java.nio.file.Files
 import java.time.Duration
 
-/** Shared Spring context: Postgres and Artemis containers, dev seed (incl. users), throw-away JWT keystore. */
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = [
@@ -34,21 +33,19 @@ import java.time.Duration
 )
 @Import(PostgresTestConfig::class)
 abstract class LauncherIntegrationTest {
-
     @Autowired
     protected lateinit var rest: TestRestTemplate
 
     companion object {
-        /** Real Artemis broker in Docker (same image as docker-compose), started once for all launcher tests. */
         private val artemis = GenericContainer(DockerImageName.parse("apache/activemq-artemis:2.31.2"))
             .withEnv("ARTEMIS_USER", "artemis")
             .withEnv("ARTEMIS_PASSWORD", "artemis")
             .withExposedPorts(61616)
-            // The image runs as uid 1001; Linux counts processes per uid across the host, so the
-            // default nproc limit (4096) is easily reached on a busy dev machine. Raise it.
-            .withCreateContainerCmdModifier { it.hostConfig!!.withUlimits(listOf(Ulimit("nproc", 65535L, 65535L))) }
+            .withCreateContainerCmdModifier { it.hostConfig!!.withUlimits(listOf(processLimitAboveHostUidUsage())) }
             .waitingFor(Wait.forLogMessage(".*Server is now live.*", 1).withStartupTimeout(Duration.ofMinutes(2)))
             .apply { start() }
+
+        private fun processLimitAboveHostUidUsage() = Ulimit("nproc", 65535L, 65535L)
 
         @JvmStatic
         @DynamicPropertySource

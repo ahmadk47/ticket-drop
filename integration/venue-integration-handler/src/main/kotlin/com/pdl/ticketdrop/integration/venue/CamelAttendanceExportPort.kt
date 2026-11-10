@@ -7,7 +7,6 @@ import org.apache.camel.ProducerTemplate
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
-/** Uploads attendance-event-<id>.csv to the venues' SFTP outbox. */
 @Component
 class CamelAttendanceExportPort(
     private val producerTemplate: ProducerTemplate,

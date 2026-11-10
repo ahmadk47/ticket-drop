@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
-/** ADMIN only: SecurityConfig restricts every /admin path to ROLE_ADMIN. */
 @RestController
 @RequestMapping("/admin")
 class AdminController(

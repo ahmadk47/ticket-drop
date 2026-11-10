@@ -33,7 +33,6 @@ class TD_IntegrationLog(
     @Column(nullable = false)
     var attempts: Int = 1,
 
-    /** Filled by the database default. */
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     var createdAt: Instant? = null,
 )

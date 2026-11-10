@@ -6,6 +6,5 @@ import com.pdl.ticketdrop.dto.integration.IntegrationLogEntryDto
 interface IntegrationLogDao {
     fun record(entry: IntegrationLogDto)
 
-    /** Newest first. */
     fun findLatest(limit: Int): List<IntegrationLogEntryDto>
 }

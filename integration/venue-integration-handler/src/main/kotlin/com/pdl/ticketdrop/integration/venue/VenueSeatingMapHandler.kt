@@ -11,7 +11,6 @@ import com.pdl.ticketdrop.service.VenueService
 import com.pdl.ticketdrop.usecase.venue.request.ImportVenueUseCaseReq
 import org.springframework.stereotype.Component
 
-/** CSV: venue,city,section,priceTier,rows,seatsPerRow — one line per section of a single venue. */
 @Component
 class VenueSeatingMapHandler(private val venueService: VenueService) : MessageHandler<VenueSeatingMapMessage> {
     override val messageType = VenueSeatingMapMessage::class

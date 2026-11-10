@@ -42,7 +42,6 @@ class SecurityFlowTest : LauncherIntegrationTest() {
     @Test
     fun `customer is kept out of the admin area`() {
         val customer = rest.exchange("/admin/anything", HttpMethod.GET, withToken(login("customer1", CUSTOMER_PASSWORD)), Map::class.java)
-        // No admin endpoint exists yet (Phase 3), so an admin gets past security and hits 404.
         val admin = rest.exchange("/admin/anything", HttpMethod.GET, withToken(login("admin", ADMIN_PASSWORD)), Map::class.java)
 
         assertThat(customer.statusCode).isEqualTo(HttpStatus.FORBIDDEN)

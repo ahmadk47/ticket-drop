@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.RestController
 import java.security.Principal
 import java.time.Clock
 
-/** Minimal app for testing SecurityConfig: the real rules in front of stub endpoints. */
 @SpringBootApplication
 class SecurityTestApplication {
 

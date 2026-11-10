@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 import { EventStats, EventSummary, IntegrationLogEntry, Order, Reservation, Seat } from './api.models';
 import { API_URL } from './config';
 
-/** Facade over the backend REST API. */
 @Injectable({ providedIn: 'root' })
 export class TicketApiService {
   private readonly http = inject(HttpClient);
@@ -34,7 +33,6 @@ export class TicketApiService {
   }
 }
 
-/** Pulls the server's error text out of an RFC 7807 problem response. */
 export function problemDetail(error: unknown, fallback: string): string {
   const detail = (error as { error?: { detail?: string } })?.error?.detail;
   return detail ?? fallback;

@@ -34,7 +34,6 @@ class DispatcherConfig {
         deadLetterPort,
     )
 
-    /** Fixed size; when the queue is full the submitting thread runs the task itself (backpressure). */
     private fun pool(prefix: String, threads: Int, queue: Int) = ThreadPoolTaskExecutor().apply {
         corePoolSize = threads
         maxPoolSize = threads

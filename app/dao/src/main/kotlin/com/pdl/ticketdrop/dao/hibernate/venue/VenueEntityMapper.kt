@@ -15,7 +15,6 @@ class VenueEntityMapper {
     fun toSection(venueId: Long, layout: SectionLayoutDto) =
         TD_VenueSection(venueId = venueId, name = layout.name, priceTier = layout.priceTier)
 
-    /** Rows A, B, C ... and seats 1..n per row. */
     fun toSeats(section: TD_VenueSection, layout: SectionLayoutDto): List<TD_Seat> =
         (0 until layout.rows).flatMap { row ->
             (1..layout.seatsPerRow).map { number -> TD_Seat(section = section, rowLabel = ('A' + row).toString(), seatNumber = number) }

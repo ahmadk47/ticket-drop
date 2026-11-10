@@ -6,7 +6,6 @@ import com.pdl.ticketdrop.validation.rules.MaxSeatsPerOrderRule
 import com.pdl.ticketdrop.validation.rules.NoDuplicateSeatsRule
 import com.pdl.ticketdrop.validation.rules.SeatsNotEmptyRule
 
-/** Chain of request rules; the first failing rule stops the chain. */
 class ReserveSeatsValidator(
     private val rules: List<Validator<ReserveSeatsUseCaseReq>> = listOf(
         CustomerRefRequiredRule(),

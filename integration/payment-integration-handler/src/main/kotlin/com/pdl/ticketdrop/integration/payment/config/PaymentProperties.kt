@@ -7,7 +7,6 @@ data class PaymentProperties(
     val providerUrl: String,
     val resultsEndpoint: String = "jms:queue:payments.results",
     val consumers: Int = 10,
-    /** Empty = no TLS trust configuration (plain HTTP, used in tests). */
     val truststorePath: String = "",
     val truststorePassword: String = "",
 ) {

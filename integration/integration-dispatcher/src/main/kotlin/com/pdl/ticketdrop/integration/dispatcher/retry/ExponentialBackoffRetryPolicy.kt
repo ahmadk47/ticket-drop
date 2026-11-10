@@ -21,7 +21,6 @@ class ExponentialBackoffRetryPolicy(
 }
 
 object RetryPolicies {
-    /** Payment and import handlers: retry only deadlocks / lock timeouts and other transient DB errors. */
     fun transientDataErrors(maxAttempts: Int = 3, initialDelay: Duration = Duration.ofMillis(200)): RetryPolicy =
         ExponentialBackoffRetryPolicy(maxAttempts, initialDelay, 2.0, TransientErrors::isTransient)
 }

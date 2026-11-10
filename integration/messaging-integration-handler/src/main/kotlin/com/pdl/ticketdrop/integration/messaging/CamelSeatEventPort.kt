@@ -7,7 +7,6 @@ import org.apache.camel.ProducerTemplate
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
-/** Observer: every interested consumer subscribes to the seat events topic. */
 @Component
 class CamelSeatEventPort(
     private val producerTemplate: ProducerTemplate,

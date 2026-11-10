@@ -7,7 +7,6 @@ import org.apache.camel.builder.RouteBuilder
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
-/** Picks up promo-code CSV files and dispatches each data line; processed files move to .done. */
 @Component
 class PromoCodeImportRoute(
     private val dispatcher: MessageDispatcher,

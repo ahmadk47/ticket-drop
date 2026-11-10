@@ -7,7 +7,6 @@ import org.apache.camel.builder.RouteBuilder
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 
-/** Seating maps from the venues' SFTP inbox; each file becomes one message for the dispatcher. */
 @Component
 class VenueImportRoute(
     private val dispatcher: MessageDispatcher,

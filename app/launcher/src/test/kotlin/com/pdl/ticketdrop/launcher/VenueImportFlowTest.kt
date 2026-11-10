@@ -8,7 +8,6 @@ import org.springframework.jdbc.core.JdbcTemplate
 import java.nio.file.Files
 import java.time.Duration
 
-/** The SFTP endpoint is swapped for a local folder here; the real SFTP server is exercised in the local run. */
 class VenueImportFlowTest(@Autowired private val jdbc: JdbcTemplate) : LauncherIntegrationTest() {
 
     @Test

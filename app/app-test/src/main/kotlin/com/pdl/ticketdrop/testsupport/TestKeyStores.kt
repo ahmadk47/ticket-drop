@@ -2,7 +2,6 @@ package com.pdl.ticketdrop.testsupport
 
 import java.nio.file.Path
 
-/** Creates throw-away JKS keystores for tests with the JDK's keytool. Never used outside tests. */
 object TestKeyStores {
     const val ALIAS = "jwt"
     const val STORE_PASSWORD = "test-store-pass"

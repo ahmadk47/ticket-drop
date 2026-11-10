@@ -9,6 +9,5 @@ interface OrderDao {
     fun create(order: NewOrderDto, createdAt: Instant): Long
     fun findById(id: Long): OrderDto?
 
-    /** Moves the order from `from` to `to`. Returns false (and changes nothing) if it is not in `from`. */
     fun updateStatus(orderId: Long, from: OrderStatus, to: OrderStatus, paymentRef: String?, at: Instant): Boolean
 }
