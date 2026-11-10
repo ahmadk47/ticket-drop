@@ -113,7 +113,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 68 tests pa
 - [ ] Artemis + SFTP + payment mock in docker-compose; payment mock serves HTTPS from its own JKS
 - [ ] Payment: `POST /orders/{id}/payment` → `seda:payments` → HTTPS (truststore) → result on ActiveMQ → dispatcher → confirm / fail
 - [ ] Parallel e-ticket generation and file export
-- [ ] Seat events on an ActiveMQ topic
+- [x] Seat events on an Artemis topic
 - [ ] Hold-expiry timer route
 - [ ] Venue seating maps over SFTP (in) and attendance lists (out)
 - [ ] Promo-code CSV import through the dispatcher
@@ -136,7 +136,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 68 tests pa
 
 ### Next up
 
-Phase 3a Task 5 (payment integration handler).
+Phase 3a Task 7 (payment mock).
 
 ---
 
