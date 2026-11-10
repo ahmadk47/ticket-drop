@@ -22,7 +22,7 @@ Later phases get their own plans when they start: 2 Security (JWT + JKS, roles, 
 - Hold TTL: 5 minutes (`ticketdrop.hold-ttl: PT5M`). Max 6 seats per order.
 - Backend port `8090` (8080 is taken locally). Local Postgres on host port `5433`.
 - Schema changes only through Liquibase changesets; Hibernate `ddl-auto: validate`.
-- Files under 500 lines. No `Co-Authored-By` trailer. Conventional commit prefixes (`feat|fix|docs|style|refactor|perf|test|chore|bug`).
+- Files under 900 lines. No `Co-Authored-By` trailer. Conventional commit prefixes (`feat|fix|docs|style|refactor|perf|test|chore|bug`).
 - No company names, packages, emails or internal paths anywhere in the repo.
 - **Never push without the user's go-ahead.** Commit locally, update `docs/PROJECT_OVERVIEW.md` in the same commit, pause for review after every task.
 - Always build through the reactor (`mvn -pl <module> -am ...`); never rely on module jars in `~/.m2`.
