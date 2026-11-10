@@ -75,7 +75,7 @@ Phase 2 plan: [part 1](superpowers/plans/2026-11-10-phase-2-security-part-1.md) 
 |---|---|---|
 | 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | done |
 | 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | done |
-| 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | not started |
+| 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | in progress (3a: payments) |
 | 4 Angular | login, seat map, checkout, admin page | not started |
 | 5 Quality + delivery | integration tests, K6, pricing refactor, artifacts + CI, patterns doc | not started |
 
@@ -108,8 +108,8 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 68 tests pa
 
 ### Phase 3 — Integration
 
-- [ ] `integration/` parent, `integration-common` (Camel error handler with redelivery, DLQ, `integration_log`)
-- [ ] `integration-dispatcher`: typed messages, handler registry, `payments` and `imports` thread pools, retry policies
+- [x] `integration/` parent, `integration-common` (Camel error handler with redelivery, DLQ, `integration_log`)
+- [x] `integration-dispatcher`: typed messages, handler registry, `payments` and `imports` thread pools, retry policies
 - [ ] Artemis + SFTP + payment mock in docker-compose; payment mock serves HTTPS from its own JKS
 - [ ] Payment: `POST /orders/{id}/payment` → `seda:payments` → HTTPS (truststore) → result on ActiveMQ → dispatcher → confirm / fail
 - [ ] Parallel e-ticket generation and file export
@@ -136,7 +136,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 68 tests pa
 
 ### Next up
 
-Write the Phase 3 (Integration) plan.
+Phase 3a Task 5 (payment integration handler).
 
 ---
 

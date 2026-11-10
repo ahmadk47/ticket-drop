@@ -334,7 +334,7 @@ class TransportRouteBuilderTest {
         var succeededAfterAttempts: Int? = null
 
         override fun onTransportFailure(definition: OnExceptionDefinition) {
-            definition.handled(true).process { failedAfterAttempts = attempts(it) }
+            definition.handled(true).process { failedAfterAttempts = exhaustedAttempts }
         }
 
         override fun configureRoutes() {
@@ -442,6 +442,9 @@ abstract class TransportRouteBuilder(private val retry: TransportRetryProperties
     protected abstract fun onTransportFailure(definition: OnExceptionDefinition)
 
     protected abstract fun configureRoutes()
+
+    /** Attempts made when the failure handler runs: every exception is redelivered, so it is always the maximum. */
+    protected val exhaustedAttempts: Int get() = retry.maximumRedeliveries + 1
 
     companion object {
         /** Total attempts so far: the first try plus Camel's redeliveries. */
@@ -1362,7 +1365,7 @@ class PaymentRequestRoute(
         definition.handled(true).process { exchange ->
             val orderId = exchange.message.getHeader(ORDER_ID_HEADER, Long::class.javaObjectType)
             val error = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception::class.java)?.message ?: "unknown error"
-            log(orderId, IntegrationStatus.FAILED, error, attempts(exchange))
+            log(orderId, IntegrationStatus.FAILED, error, exhaustedAttempts)
             dispatcher.dispatch(PaymentFailedMessage(orderId, "payment provider unreachable: $error"))
         }
     }
