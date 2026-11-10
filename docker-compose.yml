@@ -26,7 +26,7 @@ services:
   sftp:
     image: atmoz/sftp:alpine
     container_name: ticketdrop-sftp
-    command: venues:venues-pass:1001::inbound,outbound
+    command: venues:venues-pass:2001::inbound,outbound
     ports:
       - "2222:22"
 

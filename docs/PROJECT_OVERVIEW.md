@@ -37,8 +37,8 @@ Around that core, other systems talk to us through different channels: venues up
 | Kotlin | the whole backend |
 | Angular | login, seat map, checkout, admin page (Phase 4) |
 | Spring integration tests + K6 | `integration-tests/`, `k6/` (Phase 5) |
-| Refactoring (Fowler ch. 1) | `pricing/` module + `REFACTORING.md` (Phase 5) |
-| Head First design patterns | used across modules, mapped in `PATTERNS.md` (Phase 5) |
+| Refactoring (Fowler) | real code, logged in `docs/REFACTORING.md` (Phase 5) |
+| Head First design patterns | used across modules, mapped in `docs/PATTERNS.md` |
 | Build and distribute artifacts | Jib images, bin tarball, GitHub Packages, GitHub Actions (Phase 5) |
 
 Kept out on purpose: waiting room, refunds, dynamic pricing, live push (the UI polls), user registration, refresh tokens.
@@ -77,7 +77,7 @@ Phase 2 plan: [part 1](superpowers/plans/2026-11-10-phase-2-security-part-1.md) 
 | 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | done |
 | 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | done |
 | 4 Angular | login, seat map, checkout, admin page | done |
-| 5 Quality + delivery | integration tests, K6, pricing refactor, artifacts + CI, patterns doc | not started |
+| 5 Quality + delivery | integration tests, K6, refactoring, artifacts + CI, patterns doc | done |
 
 Each phase gets its own detailed plan when it starts.
 
@@ -130,15 +130,15 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 130 tests p
 
 ### Phase 5 — Quality and delivery
 
-- [ ] `integration-tests` module (Testcontainers: Postgres, Artemis, SFTP; WireMock over HTTPS), incl. retry, DLQ, auth and CORS scenarios
+- [x] Integration tests in `app/launcher` (Testcontainers Postgres + Artemis): reservation, oversell race, auth/roles, payment retry → FAILED, PAID → tickets, duplicates, hold expiry, promo DLQ, venue import, admin; real SFTP verified in the local run
 - [x] K6: `drop.js` (4.5k req/s, p95 126 ms, 0 oversells), `checkout.js`, `oversell_check.sql` — see `k6/README.md`
-- [ ] `pricing` refactoring module + `REFACTORING.md`
+- [x] Refactoring on the real code (not a kata) — `docs/REFACTORING.md`
 - [x] Jib images (launcher, liquibase, payment-mock), `ticket-drop-<v>-bin.tar.gz`, GitHub Actions (`.github/workflows/ci.yml`: build + test + UI; on `v*` tags publish jars to GitHub Packages and images to ghcr.io)
-- [ ] `PATTERNS.md`
+- [x] Design patterns — `docs/PATTERNS.md`
 
 ### Next up
 
-Phase 5: integration-tests module, K6, pricing refactor, Jib + GitHub Actions, PATTERNS.md.
+All phases done. Possible extras: live push (SSE) instead of polling, refresh tokens, waiting room.
 
 ---
 
