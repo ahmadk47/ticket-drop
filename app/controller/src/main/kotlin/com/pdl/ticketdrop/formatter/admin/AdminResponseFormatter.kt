@@ -13,7 +13,7 @@ class AdminResponseFormatter {
     fun format(stats: EventStatsDto) = EventStatsResponse(stats.eventId, stats.free, stats.held, stats.sold, stats.total)
 
     fun format(entry: IntegrationLogEntryDto) = IntegrationLogResponse(
-        entry.id, entry.createdAt, entry.channel, entry.direction, entry.payloadRef, entry.status.name, entry.error, entry.attempts,
+        entry.id, entry.createdAt, entry.channel, entry.direction.name, entry.payloadRef, entry.status.name, entry.error, entry.attempts,
     )
 
     fun formatExport(eventId: Long, lines: Int) = AttendanceExportResponse(eventId, lines)

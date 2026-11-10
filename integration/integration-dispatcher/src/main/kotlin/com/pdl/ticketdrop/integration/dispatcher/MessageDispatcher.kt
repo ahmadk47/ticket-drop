@@ -2,6 +2,7 @@ package com.pdl.ticketdrop.integration.dispatcher
 
 import com.pdl.ticketdrop.dao.IntegrationLogDao
 import com.pdl.ticketdrop.dto.integration.IntegrationLogDto
+import com.pdl.ticketdrop.enums.IntegrationDirection
 import com.pdl.ticketdrop.enums.IntegrationStatus
 import com.pdl.ticketdrop.integration.common.deadletter.DeadLetterPort
 import com.pdl.ticketdrop.integration.common.message.InboundMessage
@@ -61,5 +62,5 @@ class MessageDispatcher(
     }
 
     private fun log(message: InboundMessage, status: IntegrationStatus, error: String?, attempts: Int) =
-        integrationLogDao.record(IntegrationLogDto(message.channel, "IN", message.payloadRef, status, error, attempts))
+        integrationLogDao.record(IntegrationLogDto(message.channel, IntegrationDirection.IN, message.payloadRef, status, error, attempts))
 }

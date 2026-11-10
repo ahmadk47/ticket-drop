@@ -3,15 +3,16 @@ package com.pdl.ticketdrop.controller.admin
 import com.pdl.ticketdrop.controller.standaloneMockMvc
 import com.pdl.ticketdrop.dto.admin.EventStatsDto
 import com.pdl.ticketdrop.dto.integration.IntegrationLogEntryDto
+import com.pdl.ticketdrop.enums.IntegrationDirection
 import com.pdl.ticketdrop.enums.IntegrationStatus
 import com.pdl.ticketdrop.formatter.admin.AdminResponseFormatter
 import com.pdl.ticketdrop.service.AdminService
 import io.mockk.every
 import io.mockk.mockk
+import java.time.Instant
 import org.junit.jupiter.api.Test
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
-import java.time.Instant
 
 class AdminControllerTest {
 
@@ -22,7 +23,7 @@ class AdminControllerTest {
     fun `returns stats, the integration log and starts an attendance export`() {
         every { adminService.eventStats(1) } returns EventStatsDto(1, 390, 6, 4)
         every { adminService.integrationLog(100) } returns listOf(
-            IntegrationLogEntryDto(9, Instant.parse("2026-11-10T10:00:00Z"), "http:payment-provider", "OUT", "order:7", IntegrationStatus.FAILED, "down", 4),
+            IntegrationLogEntryDto(9, Instant.parse("2026-11-10T10:00:00Z"), "http:payment-provider", IntegrationDirection.OUT, "order:7", IntegrationStatus.FAILED, "down", 4),
         )
         every { adminService.exportAttendance(1) } returns 4
 

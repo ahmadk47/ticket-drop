@@ -2,6 +2,7 @@ package com.pdl.ticketdrop.dao.hibernate.integration
 
 import com.pdl.ticketdrop.dao.hibernate.HibernateDaoTest
 import com.pdl.ticketdrop.dto.integration.IntegrationLogDto
+import com.pdl.ticketdrop.enums.IntegrationDirection
 import com.pdl.ticketdrop.enums.IntegrationStatus
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -16,7 +17,7 @@ class IntegrationLogHibernateDaoTest(
     @Test
     fun `records an entry with its attempts`() {
         integrationLogDao.record(
-            IntegrationLogDto("http:payment-provider", "OUT", "order:7", IntegrationStatus.FAILED, "connection refused", 4),
+            IntegrationLogDto("http:payment-provider", IntegrationDirection.OUT, "order:7", IntegrationStatus.FAILED, "connection refused", 4),
         )
 
         val row = jdbc.queryForMap("select channel, status, attempts, created_at from TD_INTEGRATION_LOG where payload_ref = 'order:7'")

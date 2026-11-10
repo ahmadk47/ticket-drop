@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.pdl.ticketdrop.dao.IntegrationLogDao
 import com.pdl.ticketdrop.dto.integration.IntegrationLogDto
 import com.pdl.ticketdrop.dto.payment.PaymentRequestDto
+import com.pdl.ticketdrop.enums.IntegrationDirection
 import com.pdl.ticketdrop.enums.IntegrationStatus
 import com.pdl.ticketdrop.integration.common.camel.TransportRetryProperties
 import com.pdl.ticketdrop.integration.common.camel.TransportRouteBuilder
@@ -56,7 +57,7 @@ class PaymentRequestRoute(
         else properties.providerUrl
 
     private fun log(orderId: Long, status: IntegrationStatus, error: String?, attempts: Int) =
-        integrationLogDao.record(IntegrationLogDto(CHANNEL, "OUT", "order:$orderId", status, error, attempts))
+        integrationLogDao.record(IntegrationLogDto(CHANNEL, IntegrationDirection.OUT, "order:$orderId", status, error, attempts))
 
     companion object {
         const val ROUTE_ID = "payment-request"

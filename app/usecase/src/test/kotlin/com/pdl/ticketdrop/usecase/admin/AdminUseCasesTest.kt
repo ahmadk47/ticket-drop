@@ -4,6 +4,7 @@ import com.pdl.ticketdrop.dto.event.EventDto
 import com.pdl.ticketdrop.dto.integration.IntegrationLogDto
 import com.pdl.ticketdrop.dto.seat.EventSeatDto
 import com.pdl.ticketdrop.enums.EventStatus
+import com.pdl.ticketdrop.enums.IntegrationDirection
 import com.pdl.ticketdrop.enums.IntegrationStatus
 import com.pdl.ticketdrop.enums.SeatStatus
 import com.pdl.ticketdrop.exception.NotFoundException
@@ -15,10 +16,10 @@ import com.pdl.ticketdrop.usecase.admin.request.ExportAttendanceUseCaseReq
 import com.pdl.ticketdrop.usecase.admin.request.GetEventStatsUseCaseReq
 import com.pdl.ticketdrop.usecase.admin.request.ListIntegrationLogUseCaseReq
 import com.pdl.ticketdrop.usecase.event.GetEventUseCaseImpl
+import java.time.Instant
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
-import java.time.Instant
 
 class AdminUseCasesTest {
 
@@ -51,8 +52,8 @@ class AdminUseCasesTest {
     @Test
     fun `lists the newest log entries first, capped`() {
         val log = FakeIntegrationLogDao().apply {
-            record(IntegrationLogDto("a", "IN", "1", IntegrationStatus.SUCCESS, null, 1))
-            record(IntegrationLogDto("b", "IN", "2", IntegrationStatus.SUCCESS, null, 1))
+            record(IntegrationLogDto("a", IntegrationDirection.IN, "1", IntegrationStatus.SUCCESS, null, 1))
+            record(IntegrationLogDto("b", IntegrationDirection.IN, "2", IntegrationStatus.SUCCESS, null, 1))
         }
 
         val entries = ListIntegrationLogUseCaseImpl(log).execute(ListIntegrationLogUseCaseReq(1)).entries
