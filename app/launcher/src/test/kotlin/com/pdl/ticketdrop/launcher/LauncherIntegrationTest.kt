@@ -61,9 +61,11 @@ abstract class LauncherIntegrationTest {
             registry.add("ticketdrop.jwt.keystore-password") { TestKeyStores.STORE_PASSWORD }
             registry.add("ticketdrop.jwt.key-password") { TestKeyStores.KEY_PASSWORD }
             registry.add("ticketdrop.tickets.outbound-dir") { TICKETS_DIR.toString() }
+            registry.add("ticketdrop.promo.inbound-dir") { PROMO_DIR.toString() }
         }
 
         val TICKETS_DIR: java.nio.file.Path = Files.createTempDirectory("tickets")
+        val PROMO_DIR: java.nio.file.Path = Files.createTempDirectory("promo")
         const val CUSTOMER_PASSWORD = "customer-pass"
         const val ADMIN_PASSWORD = "admin-pass"
     }

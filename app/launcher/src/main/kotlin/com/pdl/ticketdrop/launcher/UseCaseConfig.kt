@@ -4,6 +4,7 @@ import com.pdl.ticketdrop.dao.EventDao
 import com.pdl.ticketdrop.dao.EventPriceDao
 import com.pdl.ticketdrop.dao.EventSeatDao
 import com.pdl.ticketdrop.dao.OrderDao
+import com.pdl.ticketdrop.dao.PromoCodeDao
 import com.pdl.ticketdrop.dao.UserDao
 import com.pdl.ticketdrop.integration.dispatcher.config.DispatcherPools
 import com.pdl.ticketdrop.port.PasswordVerifierPort
@@ -28,6 +29,8 @@ import com.pdl.ticketdrop.usecase.event.ListEventsUseCaseImpl
 import com.pdl.ticketdrop.usecase.hold.ReleaseExpiredHoldsUseCase
 import com.pdl.ticketdrop.usecase.hold.ReleaseExpiredHoldsUseCaseImpl
 import com.pdl.ticketdrop.usecase.order.GetOrderUseCase
+import com.pdl.ticketdrop.usecase.promo.UpsertPromoCodeUseCase
+import com.pdl.ticketdrop.usecase.promo.UpsertPromoCodeUseCaseImpl
 import com.pdl.ticketdrop.usecase.order.GetOrderUseCaseImpl
 import com.pdl.ticketdrop.usecase.reservation.ReserveSeatsUseCase
 import com.pdl.ticketdrop.usecase.reservation.ReserveSeatsUseCaseImpl
@@ -107,4 +110,8 @@ class UseCaseConfig {
         seatEventPort: SeatEventPort,
         clock: Clock,
     ): ReleaseExpiredHoldsUseCase = ReleaseExpiredHoldsUseCaseImpl(orderDao, eventSeatDao, seatEventPort, clock)
+
+    @Bean
+    fun upsertPromoCodeUseCase(eventDao: EventDao, promoCodeDao: PromoCodeDao): UpsertPromoCodeUseCase =
+        UpsertPromoCodeUseCaseImpl(eventDao, promoCodeDao)
 }

@@ -40,6 +40,8 @@ ticketdrop:
     provider-url: ${PAYMENT_PROVIDER_URL:https://localhost:9443/payments}
     truststore-path: ${TRUSTSTORE_PATH:}
     truststore-password: ${TRUSTSTORE_PASSWORD:}
+  promo:
+    inbound-dir: ${PROMO_INBOUND_DIR:data/promo/inbound}
   tickets:
     outbound-dir: ${TICKETS_OUTBOUND_DIR:data/tickets/outbound}
   integration:
