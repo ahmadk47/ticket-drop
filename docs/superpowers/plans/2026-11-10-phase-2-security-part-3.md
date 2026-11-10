@@ -25,6 +25,7 @@ The caller now comes from `java.security.Principal` (the JWT subject). `customer
 - Create: `app/controller/src/main/kotlin/com/pdl/ticketdrop/controller/auth/response/LoginResponse.kt`
 - Create: `app/controller/src/main/kotlin/com/pdl/ticketdrop/formatter/auth/LoginRequestFormatter.kt`
 - Create: `app/controller/src/main/kotlin/com/pdl/ticketdrop/formatter/auth/LoginResponseFormatter.kt`
+- Create: `app/service/src/main/kotlin/com/pdl/ticketdrop/service/AuthServiceImpl.kt` (+ test `app/service/src/test/kotlin/com/pdl/ticketdrop/service/AuthServiceImplTest.kt`), moved here from Task 2
 - Modify: `app/launcher/pom.xml`, `TicketDropApplication.kt`, `UseCaseConfig.kt`, `application.yml`
 - Test: `app/usecase/src/test/kotlin/com/pdl/ticketdrop/usecase/order/GetOrderUseCaseImplTest.kt` (new), `EventUseCasesTest.kt`, `ServicesTest.kt`, `EventControllerTest.kt`, `OrderControllerTest.kt` (edits)
 - Test: `app/controller/src/test/kotlin/com/pdl/ticketdrop/controller/auth/AuthControllerTest.kt` (new)
@@ -355,6 +356,68 @@ class AuthController(
 
 Run: `mvn -q -pl app/controller -am test`
 Expected: BUILD SUCCESS; controller `Tests run: 10` (6 event + 2 order + 2 auth).
+
+- [ ] **Step 4b: Write the failing auth service test** (moved here from Task 2)
+
+`app/service/src/test/kotlin/com/pdl/ticketdrop/service/AuthServiceImplTest.kt`
+
+```kotlin
+package com.pdl.ticketdrop.service
+
+import com.pdl.ticketdrop.dto.user.UserDto
+import com.pdl.ticketdrop.enums.UserRole
+import com.pdl.ticketdrop.fakedao.user.FakeUserDao
+import com.pdl.ticketdrop.fakeport.auth.FakePasswordVerifier
+import com.pdl.ticketdrop.fakeport.auth.FakeTokenIssuer
+import com.pdl.ticketdrop.usecase.auth.LoginUseCaseImpl
+import com.pdl.ticketdrop.usecase.auth.request.LoginUseCaseReq
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import java.time.Instant
+
+class AuthServiceImplTest {
+
+    @Test
+    fun `delegates login to the use case`() {
+        val service = AuthServiceImpl(
+            LoginUseCaseImpl(
+                FakeUserDao(UserDto(1, "admin", "hash:pw", UserRole.ADMIN)),
+                FakePasswordVerifier(),
+                FakeTokenIssuer(Instant.EPOCH),
+            ),
+        )
+
+        assertThat(service.login(LoginUseCaseReq("admin", "pw")).role).isEqualTo(UserRole.ADMIN)
+    }
+}
+```
+
+Run: `mvn -q -pl app/service -am test -Dtest=AuthServiceImplTest -Dsurefire.failIfNoSpecifiedTests=false`
+Expected: compilation FAIL, `Unresolved reference 'AuthServiceImpl'`.
+
+Then create the service:
+
+`app/service/src/main/kotlin/com/pdl/ticketdrop/service/AuthServiceImpl.kt`
+
+```kotlin
+package com.pdl.ticketdrop.service
+
+import com.pdl.ticketdrop.usecase.auth.LoginUseCase
+import com.pdl.ticketdrop.usecase.auth.request.LoginUseCaseReq
+import com.pdl.ticketdrop.usecase.auth.response.LoginUseCaseRes
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+class AuthServiceImpl(private val loginUseCase: LoginUseCase) : AuthService {
+
+    @Transactional(readOnly = true)
+    override fun login(request: LoginUseCaseReq): LoginUseCaseRes = loginUseCase.execute(request)
+}
+```
+
+Run: `mvn -q -pl app/service -am test`
+Expected: BUILD SUCCESS; usecase `Tests run: 25`, service `Tests run: 3`, all passing.
 
 - [ ] **Step 5: Launcher wiring and config**
 

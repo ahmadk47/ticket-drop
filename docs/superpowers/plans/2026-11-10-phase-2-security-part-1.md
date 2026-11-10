@@ -326,7 +326,7 @@ Pause for review.
 
 ---
 
-### Task 2: Login use case and auth service
+### Task 2: Login use case and ports
 
 **Files:**
 - Create: `app/core/src/main/kotlin/com/pdl/ticketdrop/dto/auth/IssuedTokenDto.kt`
@@ -341,13 +341,11 @@ Pause for review.
 - Create: `app/app-test/src/main/kotlin/com/pdl/ticketdrop/fakeport/auth/FakeTokenIssuer.kt`
 - Create: `app/usecase/src/main/kotlin/com/pdl/ticketdrop/validation/rules/CredentialsPresentRule.kt`
 - Create: `app/usecase/src/main/kotlin/com/pdl/ticketdrop/usecase/auth/LoginUseCaseImpl.kt`
-- Create: `app/service/src/main/kotlin/com/pdl/ticketdrop/service/AuthServiceImpl.kt`
 - Test: `app/usecase/src/test/kotlin/com/pdl/ticketdrop/usecase/auth/LoginUseCaseImplTest.kt`
-- Test: `app/service/src/test/kotlin/com/pdl/ticketdrop/service/AuthServiceImplTest.kt`
 
 **Interfaces:**
 - Consumes: `UserDao`, `UserDto`, `UserRole`, `FakeUserDao` (Task 1).
-- Produces: `PasswordVerifierPort.matches(rawPassword: String, passwordHash: String): Boolean`; `TokenIssuerPort.issue(user: UserDto): IssuedTokenDto(token: String, expiresAt: Instant)`; `InvalidCredentialsException()` (message `Invalid username or password`); `LoginUseCase.execute(LoginUseCaseReq(username, password)): LoginUseCaseRes(accessToken, expiresAt, role)`; `LoginUseCaseImpl(userDao, passwordVerifier, tokenIssuer)`; `AuthService.login(LoginUseCaseReq): LoginUseCaseRes`; `AuthServiceImpl(loginUseCase)`; fakes `FakePasswordVerifier` (hash `"hash:" + raw` matches) and `FakeTokenIssuer(expiresAt: Instant)` (token `"token-for-<username>"`).
+- Produces: `PasswordVerifierPort.matches(rawPassword: String, passwordHash: String): Boolean`; `TokenIssuerPort.issue(user: UserDto): IssuedTokenDto(token: String, expiresAt: Instant)`; `InvalidCredentialsException()` (message `Invalid username or password`); `LoginUseCase.execute(LoginUseCaseReq(username, password)): LoginUseCaseRes(accessToken, expiresAt, role)`; `LoginUseCaseImpl(userDao, passwordVerifier, tokenIssuer)`; `AuthService.login(LoginUseCaseReq): LoginUseCaseRes`; fakes `FakePasswordVerifier` (hash `"hash:" + raw` matches) and `FakeTokenIssuer(expiresAt: Instant)` (token `"token-for-<username>"`).
 
 - [ ] **Step 1: Core contracts**
 
@@ -591,79 +589,20 @@ class LoginUseCaseImpl(
 Run: `mvn -q -pl app/usecase -am test -Dtest=LoginUseCaseImplTest -Dsurefire.failIfNoSpecifiedTests=false`
 Expected: `Tests run: 4, Failures: 0`.
 
-- [ ] **Step 7: Write the failing service test**
+- [ ] **Step 7: Run the module tests**
 
-`app/service/src/test/kotlin/com/pdl/ticketdrop/service/AuthServiceImplTest.kt`
+Run: `mvn -q -pl app/usecase -am test`
+Expected: BUILD SUCCESS; usecase `Tests run: 23`.
 
-```kotlin
-package com.pdl.ticketdrop.service
+`AuthServiceImpl` is deliberately **not** part of this task: it is a `@Service`, so the launcher would pick it up and fail for lack of a `LoginUseCase` bean, which is only wired in Task 4. It is added there.
 
-import com.pdl.ticketdrop.dto.user.UserDto
-import com.pdl.ticketdrop.enums.UserRole
-import com.pdl.ticketdrop.fakedao.user.FakeUserDao
-import com.pdl.ticketdrop.fakeport.auth.FakePasswordVerifier
-import com.pdl.ticketdrop.fakeport.auth.FakeTokenIssuer
-import com.pdl.ticketdrop.usecase.auth.LoginUseCaseImpl
-import com.pdl.ticketdrop.usecase.auth.request.LoginUseCaseReq
-import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.Test
-import java.time.Instant
-
-class AuthServiceImplTest {
-
-    @Test
-    fun `delegates login to the use case`() {
-        val service = AuthServiceImpl(
-            LoginUseCaseImpl(
-                FakeUserDao(UserDto(1, "admin", "hash:pw", UserRole.ADMIN)),
-                FakePasswordVerifier(),
-                FakeTokenIssuer(Instant.EPOCH),
-            ),
-        )
-
-        assertThat(service.login(LoginUseCaseReq("admin", "pw")).role).isEqualTo(UserRole.ADMIN)
-    }
-}
-```
-
-- [ ] **Step 8: Run test to verify it fails**
-
-Run: `mvn -q -pl app/service -am test -Dtest=AuthServiceImplTest -Dsurefire.failIfNoSpecifiedTests=false`
-Expected: compilation FAIL, `Unresolved reference 'AuthServiceImpl'`.
-
-- [ ] **Step 9: Service**
-
-`app/service/src/main/kotlin/com/pdl/ticketdrop/service/AuthServiceImpl.kt`
-
-```kotlin
-package com.pdl.ticketdrop.service
-
-import com.pdl.ticketdrop.usecase.auth.LoginUseCase
-import com.pdl.ticketdrop.usecase.auth.request.LoginUseCaseReq
-import com.pdl.ticketdrop.usecase.auth.response.LoginUseCaseRes
-import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
-
-@Service
-class AuthServiceImpl(private val loginUseCase: LoginUseCase) : AuthService {
-
-    @Transactional(readOnly = true)
-    override fun login(request: LoginUseCaseReq): LoginUseCaseRes = loginUseCase.execute(request)
-}
-```
-
-- [ ] **Step 10: Run tests to verify they pass**
-
-Run: `mvn -q -pl app/service -am test`
-Expected: BUILD SUCCESS; usecase `Tests run: 23`, service `Tests run: 3`, all passing.
-
-- [ ] **Step 11: Update overview and commit locally**
+- [ ] **Step 8: Update overview and commit locally**
 
 Set Phase 2 state to "2 of 5 tasks done" and bump "Last updated" in `docs/PROJECT_OVERVIEW.md` (the `/auth/login` item is ticked in Task 4, when the endpoint exists).
 
 ```bash
-git add app/core app/app-test app/usecase app/service docs/PROJECT_OVERVIEW.md
-git commit -m "feat(auth): add login use case, token and password ports, auth service"
+git add app/core app/app-test app/usecase docs/PROJECT_OVERVIEW.md
+git commit -m "feat(auth): add login use case with token and password ports"
 ```
 
 Pause for review.
