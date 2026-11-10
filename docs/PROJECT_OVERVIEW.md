@@ -83,7 +83,7 @@ Each phase gets its own detailed plan when it starts.
 
 ### Phase 1 — Foundation
 
-Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 68 tests pass; every commit builds on its own; the app runs locally.
+Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 113 tests pass; every commit builds on its own; the app runs locally.
 
 - [x] Maven skeleton and core contracts — `5ebb71b`
 - [x] In-memory fake DAOs for unit tests — `83afdf9`
@@ -111,8 +111,8 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 68 tests pa
 - [x] `integration/` parent, `integration-common` (Camel error handler with redelivery, DLQ, `integration_log`)
 - [x] `integration-dispatcher`: typed messages, handler registry, `payments` and `imports` thread pools, retry policies
 - [ ] Artemis + SFTP + payment mock in docker-compose; payment mock serves HTTPS from its own JKS
-- [ ] Payment: `POST /orders/{id}/payment` → `seda:payments` → HTTPS (truststore) → result on ActiveMQ → dispatcher → confirm / fail
-- [ ] Parallel e-ticket generation and file export
+- [x] Payment: `POST /orders/{id}/payment` → `seda:payments` → HTTPS (truststore) → result on ActiveMQ → dispatcher → confirm / fail
+- [x] Parallel e-ticket generation and file export
 - [x] Seat events on an Artemis topic
 - [ ] Hold-expiry timer route
 - [ ] Venue seating maps over SFTP (in) and attendance lists (out)
@@ -136,7 +136,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 68 tests pa
 
 ### Next up
 
-Phase 3a Task 7 (payment mock).
+Phase 3a Task 9 (local run with Artemis and the HTTPS payment mock).
 
 ---
 

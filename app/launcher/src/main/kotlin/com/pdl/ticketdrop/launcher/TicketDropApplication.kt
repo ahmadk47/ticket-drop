@@ -13,6 +13,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories
         "com.pdl.ticketdrop.service",
         "com.pdl.ticketdrop.dao",
         "com.pdl.ticketdrop.security",
+        "com.pdl.ticketdrop.integration",
     ],
 )
 @EnableJpaRepositories("com.pdl.ticketdrop.dao.hibernate.repository")

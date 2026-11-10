@@ -663,7 +663,7 @@ class PaymentFlowTest(
             assertThat(seatStatus(70)).isEqualTo("FREE")
         }
         val attempts = jdbc.queryForObject(
-            "select attempts from TD_INTEGRATION_LOG where channel = 'http:payment-provider' and payload_ref = ?",
+            "select attempts from TD_INTEGRATION_LOG where channel = 'http:payment-provider' and direction = 'OUT' and payload_ref = ?",
             Int::class.java, "order:$orderId",
         )
         assertThat(attempts).isEqualTo(4)

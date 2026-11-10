@@ -5,13 +5,18 @@ import com.pdl.ticketdrop.dto.common.PriceDto
 import com.pdl.ticketdrop.dto.order.OrderDto
 import com.pdl.ticketdrop.dto.order.OrderItemDto
 import com.pdl.ticketdrop.enums.OrderStatus
+import com.pdl.ticketdrop.exception.InvalidOrderStateException
 import com.pdl.ticketdrop.exception.NotFoundException
 import com.pdl.ticketdrop.formatter.order.OrderResponseFormatter
+import com.pdl.ticketdrop.formatter.order.PaymentAcceptedResponseFormatter
 import com.pdl.ticketdrop.service.OrderService
+import com.pdl.ticketdrop.service.PaymentService
+import com.pdl.ticketdrop.usecase.payment.response.PayOrderUseCaseRes
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
 import java.math.BigDecimal
 import java.security.Principal
 import java.time.Instant
@@ -19,7 +24,10 @@ import java.time.Instant
 class OrderControllerTest {
 
     private val orderService = mockk<OrderService>()
-    private val mockMvc = standaloneMockMvc(OrderController(orderService, OrderResponseFormatter()))
+    private val paymentService = mockk<PaymentService>()
+    private val mockMvc = standaloneMockMvc(
+        OrderController(orderService, paymentService, OrderResponseFormatter(), PaymentAcceptedResponseFormatter()),
+    )
     private val alice = Principal { "alice" }
 
     @Test
@@ -48,5 +56,26 @@ class OrderControllerTest {
         every { orderService.getOrder(5, "alice") } throws NotFoundException("Order 5 not found")
 
         mockMvc.get("/orders/5") { principal = alice }.andExpect { status { isNotFound() } }
+    }
+
+    @Test
+    fun `accepts a payment with 202`() {
+        every { paymentService.pay(42, "alice") } returns PayOrderUseCaseRes(42, OrderStatus.PENDING_PAYMENT)
+
+        mockMvc.post("/orders/42/payment") { principal = alice }.andExpect {
+            status { isAccepted() }
+            jsonPath("\$.orderId") { value(42) }
+            jsonPath("\$.status") { value("PENDING_PAYMENT") }
+        }
+    }
+
+    @Test
+    fun `paying a settled order is 409`() {
+        every { paymentService.pay(42, "alice") } throws InvalidOrderStateException(42, OrderStatus.PAID)
+
+        mockMvc.post("/orders/42/payment") { principal = alice }.andExpect {
+            status { isConflict() }
+            jsonPath("\$.detail") { value("Order 42 is PAID") }
+        }
     }
 }

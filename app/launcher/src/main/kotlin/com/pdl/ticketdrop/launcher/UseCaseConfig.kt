@@ -5,7 +5,17 @@ import com.pdl.ticketdrop.dao.EventPriceDao
 import com.pdl.ticketdrop.dao.EventSeatDao
 import com.pdl.ticketdrop.dao.OrderDao
 import com.pdl.ticketdrop.dao.UserDao
+import com.pdl.ticketdrop.integration.dispatcher.config.DispatcherPools
 import com.pdl.ticketdrop.port.PasswordVerifierPort
+import com.pdl.ticketdrop.port.PaymentPort
+import com.pdl.ticketdrop.port.SeatEventPort
+import com.pdl.ticketdrop.port.TicketExportPort
+import com.pdl.ticketdrop.usecase.payment.ConfirmPurchaseUseCase
+import com.pdl.ticketdrop.usecase.payment.ConfirmPurchaseUseCaseImpl
+import com.pdl.ticketdrop.usecase.payment.FailPurchaseUseCase
+import com.pdl.ticketdrop.usecase.payment.FailPurchaseUseCaseImpl
+import com.pdl.ticketdrop.usecase.payment.PayOrderUseCase
+import com.pdl.ticketdrop.usecase.payment.PayOrderUseCaseImpl
 import com.pdl.ticketdrop.port.TokenIssuerPort
 import com.pdl.ticketdrop.usecase.auth.LoginUseCase
 import com.pdl.ticketdrop.usecase.auth.LoginUseCaseImpl
@@ -19,11 +29,13 @@ import com.pdl.ticketdrop.usecase.order.GetOrderUseCase
 import com.pdl.ticketdrop.usecase.order.GetOrderUseCaseImpl
 import com.pdl.ticketdrop.usecase.reservation.ReserveSeatsUseCase
 import com.pdl.ticketdrop.usecase.reservation.ReserveSeatsUseCaseImpl
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import java.time.Clock
 import java.time.Duration
+import java.util.concurrent.Executor
 
 /** Use case implementations are framework-free; they are wired here. */
 @Configuration
@@ -61,4 +73,28 @@ class UseCaseConfig {
         passwordVerifier: PasswordVerifierPort,
         tokenIssuer: TokenIssuerPort,
     ): LoginUseCase = LoginUseCaseImpl(userDao, passwordVerifier, tokenIssuer)
+
+    @Bean
+    fun payOrderUseCase(orderDao: OrderDao, paymentPort: PaymentPort): PayOrderUseCase =
+        PayOrderUseCaseImpl(orderDao, paymentPort)
+
+    /** Runs on a payments-pool thread; ticket generation fans out to the imports pool, so it never waits on its own pool. */
+    @Bean
+    fun confirmPurchaseUseCase(
+        orderDao: OrderDao,
+        eventSeatDao: EventSeatDao,
+        seatEventPort: SeatEventPort,
+        ticketExportPort: TicketExportPort,
+        @Qualifier(DispatcherPools.IMPORTS_BEAN) ticketExecutor: Executor,
+        clock: Clock,
+    ): ConfirmPurchaseUseCase =
+        ConfirmPurchaseUseCaseImpl(orderDao, eventSeatDao, seatEventPort, ticketExportPort, ticketExecutor, clock)
+
+    @Bean
+    fun failPurchaseUseCase(
+        orderDao: OrderDao,
+        eventSeatDao: EventSeatDao,
+        seatEventPort: SeatEventPort,
+        clock: Clock,
+    ): FailPurchaseUseCase = FailPurchaseUseCaseImpl(orderDao, eventSeatDao, seatEventPort, clock)
 }

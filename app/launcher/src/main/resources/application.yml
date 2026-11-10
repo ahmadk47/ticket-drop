@@ -16,6 +16,11 @@ spring:
       ddl-auto: validate
   liquibase:
     enabled: false
+  artemis:
+    mode: native
+    broker-url: ${ARTEMIS_URL:tcp://localhost:61616}
+    user: ${ARTEMIS_USER:artemis}
+    password: ${ARTEMIS_PASSWORD:artemis}
 
 ticketdrop:
   hold-ttl: PT5M
@@ -28,3 +33,15 @@ ticketdrop:
     ttl: PT30M
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  payment:
+    provider-url: ${PAYMENT_PROVIDER_URL:https://localhost:9443/payments}
+    truststore-path: ${TRUSTSTORE_PATH:}
+    truststore-password: ${TRUSTSTORE_PASSWORD:}
+  tickets:
+    outbound-dir: ${TICKETS_OUTBOUND_DIR:data/tickets/outbound}
+  integration:
+    retry:
+      maximum-redeliveries: 3
+      redelivery-delay: 1s
+      backoff-multiplier: 2.0
+      maximum-redelivery-delay: 10s

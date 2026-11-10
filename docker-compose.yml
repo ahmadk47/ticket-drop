@@ -11,5 +11,17 @@ services:
     volumes:
       - ticketdrop-pg:/var/lib/postgresql/data
 
+  artemis:
+    image: apache/activemq-artemis:2.31.2
+    container_name: ticketdrop-artemis
+    environment:
+      ARTEMIS_USER: artemis
+      ARTEMIS_PASSWORD: artemis
+    ulimits:
+      nproc: 65535
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+
 volumes:
   ticketdrop-pg:
