@@ -20,5 +20,6 @@
         <module>payment-integration-handler</module>
         <module>messaging-integration-handler</module>
         <module>file-integration-handler</module>
+        <module>pipeline-integration-handler</module>
     </modules>
 </project>

@@ -24,6 +24,9 @@ spring:
 
 ticketdrop:
   hold-ttl: PT5M
+  holds:
+    expiry-check-period: 10s
+    expiry-check-delay: 10s
   jwt:
     keystore-path: ${JWT_KEYSTORE_PATH:config/keystores/ticketdrop-jwt.jks}
     keystore-password: ${JWT_KEYSTORE_PASSWORD}

@@ -4,6 +4,7 @@ import com.pdl.ticketdrop.dao.EventSeatDao
 import com.pdl.ticketdrop.dto.seat.EventSeatDto
 import com.pdl.ticketdrop.dto.seat.SeatHoldDto
 import com.pdl.ticketdrop.enums.SeatStatus
+import java.time.Instant
 
 class FakeEventSeatDao(vararg seats: EventSeatDto) : EventSeatDao {
     private val seats = seats.associateBy { it.id }.toMutableMap()
@@ -34,6 +35,10 @@ class FakeEventSeatDao(vararg seats: EventSeatDto) : EventSeatDao {
 
     private fun heldBy(orderId: Long): List<Long> =
         holds.filter { (id, hold) -> hold.orderId == orderId && seats.getValue(id).status == SeatStatus.HELD }.keys.toList()
+
+    override fun findOrderIdsWithExpiredHolds(now: Instant): List<Long> =
+        holds.filter { (id, hold) -> seats.getValue(id).status == SeatStatus.HELD && hold.expiresAt.isBefore(now) }
+            .values.map { it.orderId }.distinct()
 
     fun statusOf(id: Long): SeatStatus = seats.getValue(id).status
     fun holdOf(id: Long): SeatHoldDto? = holds[id]

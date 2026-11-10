@@ -25,6 +25,8 @@ import com.pdl.ticketdrop.usecase.event.GetEventUseCase
 import com.pdl.ticketdrop.usecase.event.GetEventUseCaseImpl
 import com.pdl.ticketdrop.usecase.event.ListEventsUseCase
 import com.pdl.ticketdrop.usecase.event.ListEventsUseCaseImpl
+import com.pdl.ticketdrop.usecase.hold.ReleaseExpiredHoldsUseCase
+import com.pdl.ticketdrop.usecase.hold.ReleaseExpiredHoldsUseCaseImpl
 import com.pdl.ticketdrop.usecase.order.GetOrderUseCase
 import com.pdl.ticketdrop.usecase.order.GetOrderUseCaseImpl
 import com.pdl.ticketdrop.usecase.reservation.ReserveSeatsUseCase
@@ -97,4 +99,12 @@ class UseCaseConfig {
         seatEventPort: SeatEventPort,
         clock: Clock,
     ): FailPurchaseUseCase = FailPurchaseUseCaseImpl(orderDao, eventSeatDao, seatEventPort, clock)
+
+    @Bean
+    fun releaseExpiredHoldsUseCase(
+        orderDao: OrderDao,
+        eventSeatDao: EventSeatDao,
+        seatEventPort: SeatEventPort,
+        clock: Clock,
+    ): ReleaseExpiredHoldsUseCase = ReleaseExpiredHoldsUseCaseImpl(orderDao, eventSeatDao, seatEventPort, clock)
 }

@@ -38,6 +38,10 @@
             <artifactId>file-integration-handler</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.pdl.ticketdrop.integration</groupId>
+            <artifactId>pipeline-integration-handler</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.awaitility</groupId>
             <artifactId>awaitility</artifactId>
             <scope>test</scope>

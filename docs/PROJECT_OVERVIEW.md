@@ -83,7 +83,7 @@ Each phase gets its own detailed plan when it starts.
 
 ### Phase 1 — Foundation
 
-Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 113 tests pass; every commit builds on its own; the app runs locally.
+Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 117 tests pass; every commit builds on its own; the app runs locally.
 
 - [x] Maven skeleton and core contracts — `5ebb71b`
 - [x] In-memory fake DAOs for unit tests — `83afdf9`
@@ -115,7 +115,7 @@ Done. On GitHub `master` (github.com/ahmadk47/ticket-drop, private). 113 tests p
 - [x] Payment: `POST /orders/{id}/payment` → `seda:payments` → HTTPS (truststore) → result on ActiveMQ → dispatcher → confirm / fail
 - [x] Parallel e-ticket generation and file export
 - [x] Seat events on an Artemis topic
-- [ ] Hold-expiry timer route
+- [x] Hold-expiry timer route (`pipeline-integration-handler`, every 10 s)
 - [ ] Venue seating maps over SFTP (in) and attendance lists (out)
 - [ ] Promo-code CSV import through the dispatcher
 - [ ] Admin endpoints: event stats, integration log

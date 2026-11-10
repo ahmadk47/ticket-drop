@@ -5,6 +5,7 @@ import com.pdl.ticketdrop.dao.hibernate.repository.EventSeatRepository
 import com.pdl.ticketdrop.dto.seat.EventSeatDto
 import com.pdl.ticketdrop.dto.seat.SeatHoldDto
 import org.springframework.stereotype.Component
+import java.time.Instant
 
 @Component
 class EventSeatHibernateDao(
@@ -25,4 +26,6 @@ class EventSeatHibernateDao(
     override fun markSoldForOrder(orderId: Long): Int = eventSeatRepository.markSoldForOrder(orderId)
 
     override fun releaseForOrder(orderId: Long): Int = eventSeatRepository.releaseForOrder(orderId)
+
+    override fun findOrderIdsWithExpiredHolds(now: Instant): List<Long> = eventSeatRepository.findOrderIdsWithExpiredHolds(now)
 }

@@ -28,6 +28,8 @@ import java.time.Duration
         "ticketdrop.payment.provider-url=http://localhost:1/payments",
         "ticketdrop.integration.retry.redelivery-delay=10ms",
         "ticketdrop.integration.retry.maximum-redelivery-delay=50ms",
+        "ticketdrop.holds.expiry-check-period=200",
+        "ticketdrop.holds.expiry-check-delay=0",
     ],
 )
 @Import(PostgresTestConfig::class)

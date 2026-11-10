@@ -130,6 +130,11 @@
                 <version>${revision}</version>
             </dependency>
             <dependency>
+                <groupId>com.pdl.ticketdrop.integration</groupId>
+                <artifactId>pipeline-integration-handler</artifactId>
+                <version>${revision}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.pdl.ticketdrop.app</groupId>
                 <artifactId>controller</artifactId>
                 <version>${revision}</version>

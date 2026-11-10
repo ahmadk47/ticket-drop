@@ -2,6 +2,7 @@ package com.pdl.ticketdrop.dao
 
 import com.pdl.ticketdrop.dto.seat.EventSeatDto
 import com.pdl.ticketdrop.dto.seat.SeatHoldDto
+import java.time.Instant
 
 interface EventSeatDao {
     fun findByEvent(eventId: Long): List<EventSeatDto>
@@ -15,4 +16,7 @@ interface EventSeatDao {
 
     /** HELD seats of the order become FREE and lose their hold. Returns the number of seats changed. */
     fun releaseForOrder(orderId: Long): Int
+
+    /** Orders that still hold seats whose hold ran out before `now`. */
+    fun findOrderIdsWithExpiredHolds(now: Instant): List<Long>
 }
