@@ -17,5 +17,8 @@
     <modules>
         <module>integration-common</module>
         <module>integration-dispatcher</module>
+        <module>payment-integration-handler</module>
+        <module>messaging-integration-handler</module>
+        <module>file-integration-handler</module>
     </modules>
 </project>
