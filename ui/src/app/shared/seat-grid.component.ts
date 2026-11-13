@@ -7,33 +7,44 @@ interface Section { name: string; tier: string; rows: Row[]; }
 @Component({
   selector: 'td-seat-grid',
   template: `
+    <div class="stage">Stage</div>
     @for (section of sections(); track section.name) {
-      <section class="section">
-        <h3>{{ section.name }} <small>{{ section.tier }}</small></h3>
-        @for (row of section.rows; track row.label) {
-          <div class="row">
-            <span class="row-label">{{ row.label }}</span>
-            @for (seat of row.seats; track seat.id) {
-              <button type="button" class="seat" [class]="seatClass(seat)"
-                      [disabled]="seat.status !== 'FREE'" [title]="row.label + seat.number + ' · ' + seat.status"
-                      (click)="toggle.emit(seat)">{{ seat.number }}</button>
-            }
-          </div>
-        }
+      <section>
+        <header><h3>{{ section.name }}</h3><span class="pill">{{ section.tier }}</span></header>
+        <div class="rows">
+          @for (row of section.rows; track row.label) {
+            <div class="row">
+              <span class="row-label">{{ row.label }}</span>
+              @for (seat of row.seats; track seat.id) {
+                <button type="button" [class]="seatClass(seat)" [disabled]="seat.status !== 'FREE'"
+                        [title]="'Row ' + row.label + ', seat ' + seat.number + ' · ' + seat.status.toLowerCase()"
+                        (click)="toggle.emit(seat)">{{ seat.number }}</button>
+              }
+              <span class="row-label">{{ row.label }}</span>
+            </div>
+          }
+        </div>
       </section>
     }
   `,
   styles: `
-    .section { margin-bottom: 1.25rem; }
-    h3 { margin: 0 0 .5rem; font-size: 1rem; }
-    h3 small { color: var(--muted); font-weight: normal; margin-left: .5rem; }
-    .row { display: flex; gap: 3px; align-items: center; margin-bottom: 3px; flex-wrap: wrap; }
-    .row-label { width: 1.5rem; color: var(--muted); font-size: .8rem; }
-    .seat { width: 1.9rem; height: 1.6rem; font-size: .7rem; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
-    .seat.free { background: var(--free); }
-    .seat.held { background: var(--held); cursor: not-allowed; }
-    .seat.sold { background: var(--sold); color: #fff; cursor: not-allowed; }
-    .seat.selected { background: var(--accent); color: #fff; }
+    :host { display: block; overflow-x: auto; }
+    .stage { margin: 0 auto 2rem; max-width: 28rem; padding: .6rem; text-align: center; border-radius: 0 0 50% 50% / 0 0 100% 100%;
+             text-transform: uppercase; letter-spacing: .3em; font-size: .75rem; font-weight: 600; color: #fff;
+             background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 12px 40px -12px var(--accent); }
+    section { margin-bottom: 1.75rem; }
+    header { display: flex; align-items: center; justify-content: center; gap: .6rem; margin-bottom: .75rem; }
+    h3 { margin: 0; font-size: 1rem; }
+    .rows { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: max-content; }
+    .row { display: flex; gap: 5px; align-items: center; }
+    .row-label { width: 1.4rem; text-align: center; color: var(--muted); font-size: .72rem; font-weight: 600; }
+    button { width: 1.85rem; height: 1.85rem; padding: 0; font-size: .68rem; font-weight: 600; border-radius: 8px 8px 5px 5px;
+             color: var(--accent); background: var(--free); border: 1px solid var(--free-border); transition: transform .1s, background .15s; }
+    button.free:hover { transform: scale(1.15); background: var(--accent-soft); filter: none; }
+    button.held { background: var(--held); border-color: transparent; color: transparent; opacity: 1; }
+    button.sold { background: var(--sold); border-color: transparent; color: transparent; opacity: 1; }
+    button.selected { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+                      transform: scale(1.1); box-shadow: 0 4px 12px -4px var(--accent); }
   `,
 })
 export class SeatGridComponent {
@@ -54,7 +65,6 @@ export class SeatGridComponent {
   });
 
   seatClass(seat: Seat): string {
-    if (this.selected().has(seat.id)) return 'seat selected';
-    return 'seat ' + seat.status.toLowerCase();
+    return this.selected().has(seat.id) ? 'selected' : seat.status.toLowerCase();
   }
 }

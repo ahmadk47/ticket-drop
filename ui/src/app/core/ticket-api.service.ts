@@ -12,12 +12,12 @@ export class TicketApiService {
   event(id: number): Observable<EventSummary> { return this.http.get<EventSummary>(`${API_URL}/events/${id}`); }
   seats(eventId: number): Observable<Seat[]> { return this.http.get<Seat[]>(`${API_URL}/events/${eventId}/seats`); }
 
-  reserve(eventId: number, seatIds: number[]): Observable<Reservation> {
-    return this.http.post<Reservation>(`${API_URL}/events/${eventId}/reservations`, { seatIds });
+  reserve(eventId: number, customerRef: string, seatIds: number[]): Observable<Reservation> {
+    return this.http.post<Reservation>(`${API_URL}/events/${eventId}/reservations`, { customerRef, seatIds });
   }
 
-  pay(orderId: number, promoCode?: string): Observable<PaymentAccepted> {
-    return this.http.post<PaymentAccepted>(`${API_URL}/orders/${orderId}/payment`, { promoCode: promoCode || null });
+  pay(orderId: number): Observable<PaymentAccepted> {
+    return this.http.post<PaymentAccepted>(`${API_URL}/orders/${orderId}/payment`, {});
   }
 
   order(orderId: number): Observable<Order> { return this.http.get<Order>(`${API_URL}/orders/${orderId}`); }
@@ -26,10 +26,6 @@ export class TicketApiService {
 
   integrationLog(limit = 50): Observable<IntegrationLogEntry[]> {
     return this.http.get<IntegrationLogEntry[]>(`${API_URL}/admin/integration-log`, { params: { limit } });
-  }
-
-  exportAttendance(eventId: number): Observable<{ eventId: number; exportedLines: number }> {
-    return this.http.post<{ eventId: number; exportedLines: number }>(`${API_URL}/admin/events/${eventId}/attendance-export`, {});
   }
 }
 

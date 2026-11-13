@@ -25,7 +25,6 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.post
 import java.math.BigDecimal
-import java.security.Principal
 import java.time.Instant
 
 class EventControllerTest {
@@ -44,7 +43,6 @@ class EventControllerTest {
     )
 
     private val t = Instant.parse("2026-11-01T10:00:00Z")
-    private val alice = Principal { "alice" }
 
     @Test
     fun `lists events`() {
@@ -90,9 +88,8 @@ class EventControllerTest {
             ReserveSeatsUseCaseRes(42, t, PriceDto(BigDecimal("300.00"), "JOD"))
 
         mockMvc.post("/events/1/reservations") {
-            principal = alice
             contentType = MediaType.APPLICATION_JSON
-            content = """{"seatIds":[7,8]}"""
+            content = """{"customerRef":"alice","seatIds":[7,8]}"""
         }.andExpect {
             status { isCreated() }
             jsonPath("$.orderId") { value(42) }
@@ -107,9 +104,8 @@ class EventControllerTest {
         every { reservationService.reserve(any()) } throws SeatUnavailableException(listOf(8))
 
         mockMvc.post("/events/1/reservations") {
-            principal = alice
             contentType = MediaType.APPLICATION_JSON
-            content = """{"seatIds":[7,8]}"""
+            content = """{"customerRef":"alice","seatIds":[7,8]}"""
         }.andExpect {
             status { isConflict() }
             jsonPath("$.seatIds[0]") { value(8) }
@@ -123,15 +119,13 @@ class EventControllerTest {
             ValidationException("at least one seat is required")
 
         mockMvc.post("/events/2/reservations") {
-            principal = alice
             contentType = MediaType.APPLICATION_JSON
-            content = """{"seatIds":[1]}"""
+            content = """{"customerRef":"alice","seatIds":[1]}"""
         }.andExpect { status { isConflict() } }
 
         mockMvc.post("/events/1/reservations") {
-            principal = alice
             contentType = MediaType.APPLICATION_JSON
-            content = """{}"""
+            content = """{"customerRef":"alice"}"""
         }.andExpect {
             status { isBadRequest() }
             jsonPath("$.detail") { value("at least one seat is required") }

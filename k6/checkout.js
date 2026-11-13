@@ -13,17 +13,12 @@ export const options = {
 
 http.setResponseCallback(http.expectedStatuses(200, 201, 202, 409));
 
-export function setup() {
-  const res = http.post(`${BASE}/auth/login`, JSON.stringify({ username: 'customer1', password: 'customer-pass' }), {
-    headers: { 'Content-Type': 'application/json' },
-  });
-  return { headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${res.json('accessToken')}` } };
-}
+const headers = { 'Content-Type': 'application/json' };
 
-export default function ({ headers }) {
+export default function () {
   const started = Date.now();
   const seatId = 201 + Math.floor(Math.random() * 200);
-  const reserve = http.post(`${BASE}/events/1/reservations`, JSON.stringify({ seatIds: [seatId] }), { headers });
+  const reserve = http.post(`${BASE}/events/1/reservations`, JSON.stringify({ customerRef: `buyer-${__VU}`, seatIds: [seatId] }), { headers });
   if (reserve.status !== 201) return;
 
   const orderId = reserve.json('orderId');

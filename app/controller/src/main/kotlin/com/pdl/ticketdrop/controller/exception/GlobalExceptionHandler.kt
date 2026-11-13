@@ -1,6 +1,5 @@
 package com.pdl.ticketdrop.controller.exception
 
-import com.pdl.ticketdrop.exception.InvalidCredentialsException
 import com.pdl.ticketdrop.exception.InvalidOrderStateException
 import com.pdl.ticketdrop.exception.NotFoundException
 import com.pdl.ticketdrop.exception.SaleNotOpenException
@@ -17,9 +16,6 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler(ValidationException::class)
     fun handleValidation(e: ValidationException) = problem(HttpStatus.BAD_REQUEST, e)
-
-    @ExceptionHandler(InvalidCredentialsException::class)
-    fun handleInvalidCredentials(e: InvalidCredentialsException) = problem(HttpStatus.UNAUTHORIZED, e)
 
     @ExceptionHandler(InvalidOrderStateException::class)
     fun handleInvalidOrderState(e: InvalidOrderStateException) = problem(HttpStatus.CONFLICT, e)

@@ -18,7 +18,6 @@
         <module>integration-common</module>
         <module>integration-dispatcher</module>
         <module>payment-integration-handler</module>
-        <module>messaging-integration-handler</module>
         <module>file-integration-handler</module>
         <module>pipeline-integration-handler</module>
         <module>venue-integration-handler</module>

@@ -2,9 +2,6 @@ package com.pdl.ticketdrop.launcher.config
 
 import com.pdl.ticketdrop.dao.EventSeatDao
 import com.pdl.ticketdrop.dao.IntegrationLogDao
-import com.pdl.ticketdrop.port.AttendanceExportPort
-import com.pdl.ticketdrop.usecase.admin.ExportAttendanceUseCase
-import com.pdl.ticketdrop.usecase.admin.ExportAttendanceUseCaseImpl
 import com.pdl.ticketdrop.usecase.admin.GetEventStatsUseCase
 import com.pdl.ticketdrop.usecase.admin.GetEventStatsUseCaseImpl
 import com.pdl.ticketdrop.usecase.admin.ListIntegrationLogUseCase
@@ -23,11 +20,4 @@ class AdminUseCaseConfig {
     @Bean
     fun listIntegrationLogUseCase(integrationLogDao: IntegrationLogDao): ListIntegrationLogUseCase =
         ListIntegrationLogUseCaseImpl(integrationLogDao)
-
-    @Bean
-    fun exportAttendanceUseCase(
-        getEventUseCase: GetEventUseCase,
-        eventSeatDao: EventSeatDao,
-        attendanceExportPort: AttendanceExportPort,
-    ): ExportAttendanceUseCase = ExportAttendanceUseCaseImpl(getEventUseCase, eventSeatDao, attendanceExportPort)
 }

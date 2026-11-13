@@ -1,13 +1,11 @@
 package com.pdl.ticketdrop.launcher
 
-import com.pdl.ticketdrop.testsupport.TestKeyStores
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.context.annotation.Import
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -53,33 +51,14 @@ abstract class LauncherIntegrationTest {
             registry.add("spring.artemis.broker-url") { "tcp://${artemis.host}:${artemis.getMappedPort(61616)}?useTopologyForLoadBalancing=false" }
             registry.add("spring.artemis.user") { "artemis" }
             registry.add("spring.artemis.password") { "artemis" }
-            val path = TestKeyStores.createJwtKeyStore(Files.createTempDirectory("launcher-test"))
-            registry.add("ticketdrop.jwt.keystore-path") { path.toString() }
-            registry.add("ticketdrop.jwt.keystore-password") { TestKeyStores.STORE_PASSWORD }
-            registry.add("ticketdrop.jwt.key-password") { TestKeyStores.KEY_PASSWORD }
             registry.add("ticketdrop.tickets.outbound-dir") { TICKETS_DIR.toString() }
-            registry.add("ticketdrop.promo.inbound-dir") { PROMO_DIR.toString() }
-            registry.add("ticketdrop.venues.outbound-uri") { "file:$ATTENDANCE_DIR" }
             registry.add("ticketdrop.venues.inbound-uri") { "file:$VENUES_DIR?move=.done&moveFailed=.error&delay=200" }
         }
 
         val TICKETS_DIR: java.nio.file.Path = Files.createTempDirectory("tickets")
-        val PROMO_DIR: java.nio.file.Path = Files.createTempDirectory("promo")
         val VENUES_DIR: java.nio.file.Path = Files.createTempDirectory("venues")
-        val ATTENDANCE_DIR: java.nio.file.Path = Files.createTempDirectory("attendance")
-        const val CUSTOMER_PASSWORD = "customer-pass"
-        const val ADMIN_PASSWORD = "admin-pass"
     }
 
-    protected fun login(username: String, password: String): String {
-        val res = rest.postForEntity("/auth/login", mapOf("username" to username, "password" to password), Map::class.java)
-        check(res.statusCode == HttpStatus.OK) { "login failed for $username: ${res.statusCode}" }
-        return res.body!!["accessToken"] as String
-    }
-
-    protected fun withToken(token: String, body: Any? = null): HttpEntity<Any?> =
-        HttpEntity(body, HttpHeaders().apply {
-            setBearerAuth(token)
-            contentType = MediaType.APPLICATION_JSON
-        })
+    protected fun json(body: Any? = null): HttpEntity<Any?> =
+        HttpEntity(body, HttpHeaders().apply { contentType = MediaType.APPLICATION_JSON })
 }

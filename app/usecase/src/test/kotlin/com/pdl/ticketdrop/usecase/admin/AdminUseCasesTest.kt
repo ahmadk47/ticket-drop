@@ -11,8 +11,6 @@ import com.pdl.ticketdrop.exception.NotFoundException
 import com.pdl.ticketdrop.fakedao.event.FakeEventDao
 import com.pdl.ticketdrop.fakedao.integration.FakeIntegrationLogDao
 import com.pdl.ticketdrop.fakedao.seat.FakeEventSeatDao
-import com.pdl.ticketdrop.fakeport.admin.FakeAttendanceExportPort
-import com.pdl.ticketdrop.usecase.admin.request.ExportAttendanceUseCaseReq
 import com.pdl.ticketdrop.usecase.admin.request.GetEventStatsUseCaseReq
 import com.pdl.ticketdrop.usecase.admin.request.ListIntegrationLogUseCaseReq
 import com.pdl.ticketdrop.usecase.event.GetEventUseCaseImpl
@@ -37,16 +35,6 @@ class AdminUseCasesTest {
         assertThat(listOf(stats.free, stats.held, stats.sold, stats.total)).containsExactly(1L, 0L, 2L, 3L)
         assertThatThrownBy { GetEventStatsUseCaseImpl(getEvent, seatDao).execute(GetEventStatsUseCaseReq(9)) }
             .isInstanceOf(NotFoundException::class.java)
-    }
-
-    @Test
-    fun `exports only sold seats`() {
-        val port = FakeAttendanceExportPort()
-
-        val res = ExportAttendanceUseCaseImpl(getEvent, seatDao, port).execute(ExportAttendanceUseCaseReq(1))
-
-        assertThat(res.exportedLines).isEqualTo(2)
-        assertThat(port.exports.getValue(1).map { it.seatNumber }).containsExactly(2, 3)
     }
 
     @Test

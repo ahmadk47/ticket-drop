@@ -7,6 +7,6 @@ import org.springframework.stereotype.Component
 @Component
 class ReserveSeatsRequestFormatter {
 
-    fun format(eventId: Long, request: ReserveSeatsRequest, customerRef: String) =
-        ReserveSeatsUseCaseReq(eventId = eventId, eventSeatIds = request.seatIds, customerRef = customerRef)
+    fun format(eventId: Long, request: ReserveSeatsRequest) =
+        ReserveSeatsUseCaseReq(eventId = eventId, eventSeatIds = request.seatIds, customerRef = request.customerRef.trim())
 }

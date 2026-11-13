@@ -4,7 +4,7 @@ Backend on `localhost:8090` (plus payment mock + Artemis for `checkout.js`), dev
 
 ```bash
 k6 run k6/drop.js                       # flash sale: ramp to 300 VUs reserving random seats
-k6 run k6/checkout.js                   # login -> reserve -> pay -> poll until PAID
+k6 run k6/checkout.js                   # reserve -> pay -> poll until PAID
 docker exec -i ticketdrop-postgres psql -U ticketdrop -d ticketdrop -tA < k6/oversell_check.sql   # must print nothing
 ```
 

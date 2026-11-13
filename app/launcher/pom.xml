@@ -22,16 +22,8 @@
             <artifactId>dao</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.pdl.ticketdrop.app</groupId>
-            <artifactId>security</artifactId>
-        </dependency>
-        <dependency>
             <groupId>com.pdl.ticketdrop.integration</groupId>
             <artifactId>payment-integration-handler</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.pdl.ticketdrop.integration</groupId>
-            <artifactId>messaging-integration-handler</artifactId>
         </dependency>
         <dependency>
             <groupId>com.pdl.ticketdrop.integration</groupId>

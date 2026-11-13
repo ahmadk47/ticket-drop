@@ -12,14 +12,13 @@ class HoldExpiryFlowTest(@Autowired private val jdbc: JdbcTemplate) : LauncherIn
 
     @Test
     fun `the timer expires an unpaid order once its hold runs out and frees the seat`() {
-        val token = login("customer1", CUSTOMER_PASSWORD)
-        val res = rest.exchange("/events/1/reservations", HttpMethod.POST, withToken(token, mapOf("seatIds" to listOf(80))), Map::class.java)
+        val res = rest.exchange("/events/1/reservations", HttpMethod.POST, json(mapOf("customerRef" to "customer1", "seatIds" to listOf(80))), Map::class.java)
         val orderId = (res.body!!["orderId"] as Number).toLong()
 
         jdbc.update("update TD_EVENT_SEAT set hold_expires_at = now() - interval '1 minute' where id = 80")
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted {
-            val order = rest.exchange("/orders/$orderId", HttpMethod.GET, withToken(token), Map::class.java).body!!
+            val order = rest.exchange("/orders/$orderId", HttpMethod.GET, json(), Map::class.java).body!!
             assertThat(order["status"]).isEqualTo("EXPIRED")
             assertThat(jdbc.queryForObject("select status from TD_EVENT_SEAT where id = 80", String::class.java)).isEqualTo("FREE")
         }

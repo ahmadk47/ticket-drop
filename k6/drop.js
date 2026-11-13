@@ -28,17 +28,10 @@ export const options = {
 
 http.setResponseCallback(http.expectedStatuses(200, 201, 409));
 
-export function setup() {
-  const res = http.post(`${BASE}/auth/login`, JSON.stringify({ username: 'customer1', password: 'customer-pass' }), {
-    headers: { 'Content-Type': 'application/json' },
-  });
-  return { token: res.json('accessToken') };
-}
-
-export default function (data) {
+export default function () {
   const seatId = 1 + Math.floor(Math.random() * SEATS);
-  const res = http.post(`${BASE}/events/${EVENT_ID}/reservations`, JSON.stringify({ seatIds: [seatId] }), {
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.token}` },
+  const res = http.post(`${BASE}/events/${EVENT_ID}/reservations`, JSON.stringify({ customerRef: `buyer-${__VU}`, seatIds: [seatId] }), {
+    headers: { 'Content-Type': 'application/json' },
   });
   check(res, { 'reserved or already taken': r => r.status === 201 || r.status === 409 });
   if (res.status === 201) reserved.add(1);

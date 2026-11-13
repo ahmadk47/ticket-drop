@@ -4,11 +4,8 @@ import com.pdl.ticketdrop.dao.EventSeatDao
 import com.pdl.ticketdrop.dao.OrderDao
 import com.pdl.ticketdrop.dto.order.OrderDto
 import com.pdl.ticketdrop.dto.seat.EventSeatDto
-import com.pdl.ticketdrop.dto.seat.SeatEventDto
 import com.pdl.ticketdrop.dto.ticket.ETicketDto
 import com.pdl.ticketdrop.enums.OrderStatus
-import com.pdl.ticketdrop.enums.SeatEventType
-import com.pdl.ticketdrop.port.SeatEventPort
 import com.pdl.ticketdrop.port.TicketExportPort
 import com.pdl.ticketdrop.usecase.lookup.requireOrder
 import com.pdl.ticketdrop.usecase.payment.request.ConfirmPurchaseUseCaseReq
@@ -21,7 +18,6 @@ import java.util.concurrent.Executor
 class ConfirmPurchaseUseCaseImpl(
     private val orderDao: OrderDao,
     private val eventSeatDao: EventSeatDao,
-    private val seatEventPort: SeatEventPort,
     private val ticketExportPort: TicketExportPort,
     private val ticketExecutor: Executor,
     private val clock: Clock,
@@ -38,7 +34,6 @@ class ConfirmPurchaseUseCaseImpl(
         val seats = eventSeatDao.findByIds(order.eventId, order.items.map { it.eventSeatId })
         val tickets = generateInParallel(order, seats, request.paymentRef)
         ticketExportPort.export(tickets)
-        seatEventPort.publish(SeatEventDto(order.eventId, seats.map { it.id }, SeatEventType.SOLD, now))
         return ConfirmPurchaseUseCaseRes(applied = true, ticketCount = tickets.size)
     }
 

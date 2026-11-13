@@ -18,14 +18,14 @@ class GetOrderUseCaseImplTest {
     private val orderId = orderDao.create(NewOrderDto(1, "alice", PriceDto(BigDecimal.TEN, "JOD"), emptyList()), Instant.EPOCH)
 
     @Test
-    fun `owner reads the order`() {
-        assertThat(useCase.execute(GetOrderUseCaseReq(orderId, "alice")).order.customerRef).isEqualTo("alice")
+    fun `reads the order`() {
+        assertThat(useCase.execute(GetOrderUseCaseReq(orderId)).order.customerRef).isEqualTo("alice")
     }
 
     @Test
-    fun `another customer gets not found`() {
-        assertThatThrownBy { useCase.execute(GetOrderUseCaseReq(orderId, "bob")) }
+    fun `a missing order is not found`() {
+        assertThatThrownBy { useCase.execute(GetOrderUseCaseReq(999)) }
             .isInstanceOf(NotFoundException::class.java)
-            .hasMessage("Order $orderId not found")
+            .hasMessage("Order 999 not found")
     }
 }

@@ -21,19 +21,17 @@ class ReservationFlowTest(
     @Autowired private val jdbc: JdbcTemplate,
 ) : LauncherIntegrationTest() {
 
-    private fun reserve(token: String, vararg seatIds: Long) = rest.exchange(
-        "/events/1/reservations", HttpMethod.POST, withToken(token, mapOf("seatIds" to seatIds.toList())), Map::class.java,
+    private fun reserve(customerRef: String, vararg seatIds: Long) = rest.exchange(
+        "/events/1/reservations", HttpMethod.POST, json(mapOf("customerRef" to customerRef, "seatIds" to seatIds.toList())), Map::class.java,
     )
 
     @Test
-    fun `logged-in customer reserves and reads the pending order`() {
-        val token = login("customer1", CUSTOMER_PASSWORD)
-
-        val reserve = reserve(token, 10, 11)
+    fun `a customer reserves and reads the pending order`() {
+        val reserve = reserve("customer1", 10, 11)
         assertThat(reserve.statusCode).isEqualTo(HttpStatus.CREATED)
         val orderId = (reserve.body!!["orderId"] as Number).toLong()
 
-        val order = rest.exchange("/orders/$orderId", HttpMethod.GET, withToken(token), Map::class.java)
+        val order = rest.getForEntity("/orders/$orderId", Map::class.java)
         assertThat(order.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(order.body!!["status"]).isEqualTo("PENDING_PAYMENT")
         assertThat(order.body!!["customerRef"]).isEqualTo("customer1")
@@ -42,20 +40,11 @@ class ReservationFlowTest(
     }
 
     @Test
-    fun `another customer cannot read the order`() {
-        val orderId = (reserve(login("customer1", CUSTOMER_PASSWORD), 40).body!!["orderId"] as Number).toLong()
-
-        val other = rest.exchange("/orders/$orderId", HttpMethod.GET, withToken(login("customer2", CUSTOMER_PASSWORD)), Map::class.java)
-
-        assertThat(other.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
-    }
-
-    @Test
     fun `reserving a taken seat returns 409 and leaves no orphan order`() {
-        reserve(login("customer1", CUSTOMER_PASSWORD), 20)
+        reserve("customer1", 20)
         val ordersBefore = jdbc.queryForObject("select count(*) from TD_CUSTOMER_ORDER", Long::class.java)
 
-        val conflict = reserve(login("customer2", CUSTOMER_PASSWORD), 21, 20)
+        val conflict = reserve("customer2", 21, 20)
 
         assertThat(conflict.statusCode).isEqualTo(HttpStatus.CONFLICT)
         assertThat(conflict.body!!["seatIds"]).isEqualTo(listOf(20))
@@ -90,7 +79,7 @@ class ReservationFlowTest(
     }
 
     @Test
-    fun `event browsing is public`() {
+    fun `events and seats can be browsed`() {
         assertThat(rest.getForEntity("/events", List::class.java).statusCode).isEqualTo(HttpStatus.OK)
         assertThat(rest.getForEntity("/events/1/seats", List::class.java).body).hasSize(400)
         assertThat(rest.getForEntity("/events/999", Map::class.java).statusCode).isEqualTo(HttpStatus.NOT_FOUND)

@@ -6,8 +6,10 @@ databaseChangeLog:
   - include:
       file: db/changelog/100-dev-seed.sql
   - include:
-      file: db/changelog/101-dev-users.sql
-  - include:
       file: db/changelog/004-td-table-prefix.sql
   - include:
       file: db/changelog/005-integration-log-attempts.sql
+  - include:
+      file: db/changelog/006-drop-users.sql
+  - include:
+      file: db/changelog/007-drop-promo-codes.sql

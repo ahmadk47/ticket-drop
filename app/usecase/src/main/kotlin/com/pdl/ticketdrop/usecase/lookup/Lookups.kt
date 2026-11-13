@@ -11,6 +11,3 @@ fun EventDao.requireEvent(eventId: Long): EventDto =
 
 fun OrderDao.requireOrder(orderId: Long): OrderDto =
     findById(orderId) ?: throw NotFoundException("Order $orderId not found")
-
-fun OrderDao.requireOwnedOrder(orderId: Long, requesterRef: String): OrderDto =
-    findById(orderId)?.takeIf { it.customerRef == requesterRef } ?: throw NotFoundException("Order $orderId not found")

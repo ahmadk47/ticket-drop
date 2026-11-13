@@ -14,5 +14,3 @@ data class IntegrationLogResponse(
     val error: String?,
     val attempts: Int,
 )
-
-data class AttendanceExportResponse(val eventId: Long, val exportedLines: Int)

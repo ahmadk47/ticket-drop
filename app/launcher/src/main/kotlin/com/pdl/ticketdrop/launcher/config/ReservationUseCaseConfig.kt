@@ -4,7 +4,6 @@ import com.pdl.ticketdrop.dao.EventDao
 import com.pdl.ticketdrop.dao.EventPriceDao
 import com.pdl.ticketdrop.dao.EventSeatDao
 import com.pdl.ticketdrop.dao.OrderDao
-import com.pdl.ticketdrop.port.SeatEventPort
 import com.pdl.ticketdrop.usecase.hold.ReleaseExpiredHoldsUseCase
 import com.pdl.ticketdrop.usecase.hold.ReleaseExpiredHoldsUseCaseImpl
 import com.pdl.ticketdrop.usecase.order.GetOrderUseCase
@@ -37,7 +36,6 @@ class ReservationUseCaseConfig {
     fun releaseExpiredHoldsUseCase(
         orderDao: OrderDao,
         eventSeatDao: EventSeatDao,
-        seatEventPort: SeatEventPort,
         clock: Clock,
-    ): ReleaseExpiredHoldsUseCase = ReleaseExpiredHoldsUseCaseImpl(orderDao, eventSeatDao, seatEventPort, clock)
+    ): ReleaseExpiredHoldsUseCase = ReleaseExpiredHoldsUseCaseImpl(orderDao, eventSeatDao, clock)
 }
