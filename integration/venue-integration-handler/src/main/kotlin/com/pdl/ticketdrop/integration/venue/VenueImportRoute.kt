@@ -17,8 +17,9 @@ class VenueImportRoute(
         from(inboundUri)
             .routeId("venue-import")
             .process { exchange ->
-                val fileName = exchange.message.getHeader(Exchange.FILE_NAME, String::class.java)
-                dispatcher.dispatch(VenueSeatingMapMessage(fileName, exchange.message.getBody(String::class.java)))
+                val fileName: String = exchange.message.getHeader(Exchange.FILE_NAME, String::class.java)
+                val content: String = exchange.message.getBody(String::class.java)
+                dispatcher.dispatch(VenueSeatingMapMessage(fileName, content))
             }
     }
 }

@@ -9,16 +9,21 @@ import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
+import java.util.concurrent.Executor
 import java.util.concurrent.ThreadPoolExecutor
 
 @Configuration
 class DispatcherConfig {
 
     @Bean(DispatcherPools.PAYMENTS_BEAN)
-    fun paymentsPool() = pool("payments-", threads = 8, queue = 500)
+    fun paymentsPool(): ThreadPoolTaskExecutor {
+        return pool("payments-", 8, 500)
+    }
 
     @Bean(DispatcherPools.IMPORTS_BEAN)
-    fun importsPool() = pool("imports-", threads = 2, queue = 1000)
+    fun importsPool(): ThreadPoolTaskExecutor {
+        return pool("imports-", 2, 1000)
+    }
 
     @Bean
     fun messageDispatcher(
@@ -27,19 +32,24 @@ class DispatcherConfig {
         @Qualifier(DispatcherPools.IMPORTS_BEAN) importsPool: ThreadPoolTaskExecutor,
         integrationLogDao: IntegrationLogDao,
         deadLetterPort: DeadLetterPort,
-    ) = MessageDispatcher(
-        handlers.orderedStream().toList(),
-        mapOf(DispatcherPools.PAYMENTS to paymentsPool, DispatcherPools.IMPORTS to importsPool),
-        integrationLogDao,
-        deadLetterPort,
-    )
+    ): MessageDispatcher {
+        val handlerList: List<MessageHandler<*>> = handlers.orderedStream().toList()
 
-    private fun pool(prefix: String, threads: Int, queue: Int) = ThreadPoolTaskExecutor().apply {
-        corePoolSize = threads
-        maxPoolSize = threads
-        queueCapacity = queue
-        setThreadNamePrefix(prefix)
-        setRejectedExecutionHandler(ThreadPoolExecutor.CallerRunsPolicy())
-        setWaitForTasksToCompleteOnShutdown(true)
+        val pools = HashMap<String, Executor>()
+        pools[DispatcherPools.PAYMENTS] = paymentsPool
+        pools[DispatcherPools.IMPORTS] = importsPool
+
+        return MessageDispatcher(handlerList, pools, integrationLogDao, deadLetterPort)
+    }
+
+    private fun pool(prefix: String, threads: Int, queue: Int): ThreadPoolTaskExecutor {
+        val executor = ThreadPoolTaskExecutor()
+        executor.corePoolSize = threads
+        executor.maxPoolSize = threads
+        executor.queueCapacity = queue
+        executor.setThreadNamePrefix(prefix)
+        executor.setRejectedExecutionHandler(ThreadPoolExecutor.CallerRunsPolicy())
+        executor.setWaitForTasksToCompleteOnShutdown(true)
+        return executor
     }
 }

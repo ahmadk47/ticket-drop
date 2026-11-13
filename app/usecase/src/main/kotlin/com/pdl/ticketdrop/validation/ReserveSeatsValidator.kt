@@ -15,5 +15,9 @@ class ReserveSeatsValidator(
     ),
 ) : Validator<ReserveSeatsUseCaseReq> {
 
-    override fun validate(target: ReserveSeatsUseCaseReq) = rules.forEach { it.validate(target) }
+    override fun validate(target: ReserveSeatsUseCaseReq) {
+        for (rule: Validator<ReserveSeatsUseCaseReq> in rules) {
+            rule.validate(target)
+        }
+    }
 }

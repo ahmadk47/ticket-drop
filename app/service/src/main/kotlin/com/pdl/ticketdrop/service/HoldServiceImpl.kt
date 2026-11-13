@@ -9,5 +9,7 @@ import org.springframework.transaction.annotation.Transactional
 class HoldServiceImpl(private val releaseExpiredHoldsUseCase: ReleaseExpiredHoldsUseCase) : HoldService {
 
     @Transactional
-    override fun releaseExpiredHolds(): ReleaseExpiredHoldsUseCaseRes = releaseExpiredHoldsUseCase.execute()
+    override fun releaseExpiredHolds(): ReleaseExpiredHoldsUseCaseRes {
+        return releaseExpiredHoldsUseCase.execute()
+    }
 }

@@ -14,10 +14,12 @@ import org.springframework.context.annotation.Configuration
 class AdminUseCaseConfig {
 
     @Bean
-    fun getEventStatsUseCase(getEventUseCase: GetEventUseCase, eventSeatDao: EventSeatDao): GetEventStatsUseCase =
-        GetEventStatsUseCaseImpl(getEventUseCase, eventSeatDao)
+    fun getEventStatsUseCase(getEventUseCase: GetEventUseCase, eventSeatDao: EventSeatDao): GetEventStatsUseCase {
+        return GetEventStatsUseCaseImpl(getEventUseCase, eventSeatDao)
+    }
 
     @Bean
-    fun listIntegrationLogUseCase(integrationLogDao: IntegrationLogDao): ListIntegrationLogUseCase =
-        ListIntegrationLogUseCaseImpl(integrationLogDao)
+    fun listIntegrationLogUseCase(integrationLogDao: IntegrationLogDao): ListIntegrationLogUseCase {
+        return ListIntegrationLogUseCaseImpl(integrationLogDao)
+    }
 }

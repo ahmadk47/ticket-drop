@@ -8,12 +8,14 @@ import org.springframework.stereotype.Component
 @Component
 class EventEntityMapper {
 
-    fun toDto(entity: TD_Event) = EventDto(
-        id = entity.id!!,
-        venueId = entity.venueId,
-        name = entity.name,
-        startsAt = entity.startsAt,
-        saleOpensAt = entity.saleOpensAt,
-        status = EventStatus.valueOf(entity.status),
-    )
+    fun toDto(entity: TD_Event): EventDto {
+        return EventDto(
+            id = entity.id!!,
+            venueId = entity.venueId,
+            name = entity.name,
+            startsAt = entity.startsAt,
+            saleOpensAt = entity.saleOpensAt,
+            status = EventStatus.valueOf(entity.status),
+        )
+    }
 }

@@ -10,11 +10,18 @@ class FakeIntegrationLogDao : IntegrationLogDao {
     val entries = CopyOnWriteArrayList<IntegrationLogDto>()
 
     override fun record(entry: IntegrationLogDto) {
-        entries += entry
+        entries.add(entry)
     }
 
-    override fun findLatest(limit: Int): List<IntegrationLogEntryDto> =
-        entries.mapIndexed { index, e ->
-            IntegrationLogEntryDto(index + 1L, Instant.EPOCH, e.channel, e.direction, e.payloadRef, e.status, e.error, e.attempts)
-        }.reversed().take(limit)
+    override fun findLatest(limit: Int): List<IntegrationLogEntryDto> {
+        val newestFirst = ArrayList<IntegrationLogEntryDto>()
+        for (index in entries.indices.reversed()) {
+            if (newestFirst.size == limit) {
+                break
+            }
+            val e: IntegrationLogDto = entries[index]
+            newestFirst.add(IntegrationLogEntryDto(index + 1L, Instant.EPOCH, e.channel, e.direction, e.payloadRef, e.status, e.error, e.attempts))
+        }
+        return newestFirst
+    }
 }

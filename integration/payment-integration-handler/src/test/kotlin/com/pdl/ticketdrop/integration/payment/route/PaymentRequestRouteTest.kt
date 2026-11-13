@@ -8,7 +8,6 @@ import com.pdl.ticketdrop.integration.common.camel.TransportRetryProperties
 import com.pdl.ticketdrop.integration.common.message.PaymentFailedMessage
 import com.pdl.ticketdrop.integration.dispatcher.DispatchOutcome
 import com.pdl.ticketdrop.integration.dispatcher.MessageDispatcher
-import com.pdl.ticketdrop.integration.payment.CamelPaymentPort
 import com.pdl.ticketdrop.integration.payment.config.PaymentProperties
 import io.mockk.every
 import io.mockk.mockk
@@ -41,7 +40,7 @@ class PaymentRequestRouteTest {
     @AfterEach
     fun stop() = context.stop()
 
-    private fun send() = context.createProducerTemplate().sendBody(CamelPaymentPort.ENDPOINT, request)
+    private fun send() = context.createProducerTemplate().sendBody("seda:payments?size=1000", request)
 
     @Test
     fun `sends the request as json and logs one attempt`() {

@@ -6,6 +6,8 @@ import com.pdl.ticketdrop.validation.Validator
 
 class SeatsNotEmptyRule : Validator<ReserveSeatsUseCaseReq> {
     override fun validate(target: ReserveSeatsUseCaseReq) {
-        if (target.eventSeatIds.isEmpty()) throw ValidationException("at least one seat is required")
+        if (target.eventSeatIds.isEmpty()) {
+            throw ValidationException("at least one seat is required")
+        }
     }
 }

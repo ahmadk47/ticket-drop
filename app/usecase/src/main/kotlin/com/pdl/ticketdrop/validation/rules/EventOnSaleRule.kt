@@ -8,7 +8,9 @@ import java.time.Clock
 
 class EventOnSaleRule(private val clock: Clock) : Validator<EventDto> {
     override fun validate(target: EventDto) {
-        val opened = !clock.instant().isBefore(target.saleOpensAt)
-        if (target.status != EventStatus.ON_SALE || !opened) throw SaleNotOpenException(target.id)
+        val opened: Boolean = !clock.instant().isBefore(target.saleOpensAt)
+        if (target.status != EventStatus.ON_SALE || !opened) {
+            throw SaleNotOpenException(target.id)
+        }
     }
 }

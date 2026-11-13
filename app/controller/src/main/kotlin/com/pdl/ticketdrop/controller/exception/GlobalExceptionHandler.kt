@@ -15,21 +15,41 @@ import org.springframework.web.bind.annotation.RestControllerAdvice
 class GlobalExceptionHandler {
 
     @ExceptionHandler(ValidationException::class)
-    fun handleValidation(e: ValidationException) = problem(HttpStatus.BAD_REQUEST, e)
+    fun handleValidation(e: ValidationException): ResponseEntity<ProblemDetail> {
+        return problem(HttpStatus.BAD_REQUEST, e)
+    }
 
     @ExceptionHandler(InvalidOrderStateException::class)
-    fun handleInvalidOrderState(e: InvalidOrderStateException) = problem(HttpStatus.CONFLICT, e)
+    fun handleInvalidOrderState(e: InvalidOrderStateException): ResponseEntity<ProblemDetail> {
+        return problem(HttpStatus.CONFLICT, e)
+    }
 
     @ExceptionHandler(NotFoundException::class)
-    fun handleNotFound(e: NotFoundException) = problem(HttpStatus.NOT_FOUND, e)
+    fun handleNotFound(e: NotFoundException): ResponseEntity<ProblemDetail> {
+        return problem(HttpStatus.NOT_FOUND, e)
+    }
 
     @ExceptionHandler(SaleNotOpenException::class)
-    fun handleSaleNotOpen(e: SaleNotOpenException) = problem(HttpStatus.CONFLICT, e)
+    fun handleSaleNotOpen(e: SaleNotOpenException): ResponseEntity<ProblemDetail> {
+        return problem(HttpStatus.CONFLICT, e)
+    }
 
     @ExceptionHandler(SeatUnavailableException::class)
-    fun handleSeatUnavailable(e: SeatUnavailableException): ResponseEntity<ProblemDetail> =
-        problem(HttpStatus.CONFLICT, e).also { it.body!!.setProperty("seatIds", e.eventSeatIds) }
+    fun handleSeatUnavailable(e: SeatUnavailableException): ResponseEntity<ProblemDetail> {
+        val detail: ProblemDetail = problemDetail(HttpStatus.CONFLICT, e)
+        detail.setProperty("seatIds", e.eventSeatIds)
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(detail)
+    }
 
-    private fun problem(status: HttpStatus, e: RuntimeException): ResponseEntity<ProblemDetail> =
-        ResponseEntity.status(status).body(ProblemDetail.forStatusAndDetail(status, e.message ?: status.reasonPhrase))
+    private fun problem(status: HttpStatus, e: RuntimeException): ResponseEntity<ProblemDetail> {
+        return ResponseEntity.status(status).body(problemDetail(status, e))
+    }
+
+    private fun problemDetail(status: HttpStatus, e: RuntimeException): ProblemDetail {
+        var message: String? = e.message
+        if (message == null) {
+            message = status.reasonPhrase
+        }
+        return ProblemDetail.forStatusAndDetail(status, message)
+    }
 }

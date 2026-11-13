@@ -10,10 +10,14 @@ class FakeOrderDao : OrderDao {
     private val orders = linkedMapOf<Long, OrderDto>()
     private var nextId = 1L
 
-    val created: List<OrderDto> get() = orders.values.toList()
+    val created: List<OrderDto>
+        get() {
+            return ArrayList(orders.values)
+        }
 
     override fun create(order: NewOrderDto, createdAt: Instant): Long {
-        val id = nextId++
+        val id: Long = nextId
+        nextId = nextId + 1
         orders[id] = OrderDto(
             id = id,
             eventId = order.eventId,
@@ -26,11 +30,15 @@ class FakeOrderDao : OrderDao {
         return id
     }
 
-    override fun findById(id: Long): OrderDto? = orders[id]
+    override fun findById(id: Long): OrderDto? {
+        return orders[id]
+    }
 
     override fun updateStatus(orderId: Long, from: OrderStatus, to: OrderStatus, paymentRef: String?, at: Instant): Boolean {
-        val order = orders[orderId] ?: return false
-        if (order.status != from) return false
+        val order: OrderDto? = orders[orderId]
+        if (order == null || order.status != from) {
+            return false
+        }
         orders[orderId] = order.copy(status = to)
         return true
     }

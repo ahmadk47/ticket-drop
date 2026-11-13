@@ -24,11 +24,13 @@ class OrderController(
 ) {
 
     @GetMapping("/{orderId}")
-    fun getOrder(@PathVariable orderId: Long): OrderResponse =
-        orderResponseFormatter.format(orderService.getOrder(orderId))
+    fun getOrder(@PathVariable orderId: Long): OrderResponse {
+        return orderResponseFormatter.format(orderService.getOrder(orderId))
+    }
 
     @PostMapping("/{orderId}/payment")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    fun payOrder(@PathVariable orderId: Long): PaymentAcceptedResponse =
-        paymentAcceptedResponseFormatter.format(paymentService.pay(orderId))
+    fun payOrder(@PathVariable orderId: Long): PaymentAcceptedResponse {
+        return paymentAcceptedResponseFormatter.format(paymentService.pay(orderId))
+    }
 }

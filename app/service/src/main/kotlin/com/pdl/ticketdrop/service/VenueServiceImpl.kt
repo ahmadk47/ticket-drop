@@ -10,5 +10,7 @@ import org.springframework.transaction.annotation.Transactional
 class VenueServiceImpl(private val importVenueUseCase: ImportVenueUseCase) : VenueService {
 
     @Transactional
-    override fun importVenue(request: ImportVenueUseCaseReq): ImportVenueUseCaseRes = importVenueUseCase.execute(request)
+    override fun importVenue(request: ImportVenueUseCaseReq): ImportVenueUseCaseRes {
+        return importVenueUseCase.execute(request)
+    }
 }

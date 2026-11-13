@@ -13,14 +13,16 @@ import com.pdl.ticketdrop.dto.seat.SeatHoldDto
 import com.pdl.ticketdrop.exception.NotFoundException
 import com.pdl.ticketdrop.exception.SeatUnavailableException
 import com.pdl.ticketdrop.exception.ValidationException
-import com.pdl.ticketdrop.usecase.lookup.requireEvent
+import com.pdl.ticketdrop.usecase.lookup.Lookups
 import com.pdl.ticketdrop.usecase.reservation.request.ReserveSeatsUseCaseReq
 import com.pdl.ticketdrop.usecase.reservation.response.ReserveSeatsUseCaseRes
 import com.pdl.ticketdrop.validation.ReserveSeatsValidator
 import com.pdl.ticketdrop.validation.Validator
 import com.pdl.ticketdrop.validation.rules.EventOnSaleRule
+import java.math.BigDecimal
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 
 class ReserveSeatsUseCaseImpl(
     private val eventDao: EventDao,
@@ -32,43 +34,69 @@ class ReserveSeatsUseCaseImpl(
     private val requestValidator: Validator<ReserveSeatsUseCaseReq> = ReserveSeatsValidator(),
     private val eventOnSaleRule: Validator<EventDto> = EventOnSaleRule(clock),
 ) : ReserveSeatsUseCase {
+
     override fun execute(request: ReserveSeatsUseCaseReq): ReserveSeatsUseCaseRes {
         requestValidator.validate(request)
-        val now = clock.instant()
+        val now: Instant = clock.instant()
 
-        val event = eventDao.requireEvent(request.eventId)
+        val event: EventDto = Lookups.requireEvent(eventDao, request.eventId)
         eventOnSaleRule.validate(event)
 
-        val seats = eventSeatDao.findByIds(event.id, request.eventSeatIds)
+        val seats: List<EventSeatDto> = eventSeatDao.findByIds(event.id, request.eventSeatIds)
         if (seats.size != request.eventSeatIds.size) {
             throw NotFoundException("Some seats do not belong to event ${event.id}")
         }
 
-        val prices = seatPrices(event.id, seats)
-        val total = totalOf(prices.values.toList())
-        val items = seats.map { OrderItemDto(it.id, prices.getValue(it.id).amount) }
-        val orderId = orderDao.create(NewOrderDto(event.id, request.customerRef, total, items), now)
+        val prices: Map<Long, PriceDto> = priceEachSeat(event.id, seats)
+        val total: PriceDto = totalOf(prices.values)
+        val items = ArrayList<OrderItemDto>()
+        for (seat: EventSeatDto in seats) {
+            items.add(OrderItemDto(seat.id, prices.getValue(seat.id).amount))
+        }
+        val orderId: Long = orderDao.create(NewOrderDto(event.id, request.customerRef, total, items), now)
 
         val hold = SeatHoldDto(orderId, request.customerRef, now.plus(holdTtl))
-        val unavailable = inDeadlockSafeOrder(request.eventSeatIds).filterNot { eventSeatDao.tryHold(event.id, it, hold) }
-        if (unavailable.isNotEmpty()) throw SeatUnavailableException(unavailable)
+        val unavailable = ArrayList<Long>()
+        for (seatId: Long in inDeadlockSafeOrder(request.eventSeatIds)) {
+            val held: Boolean = eventSeatDao.tryHold(event.id, seatId, hold)
+            if (!held) {
+                unavailable.add(seatId)
+            }
+        }
+        if (unavailable.isNotEmpty()) {
+            throw SeatUnavailableException(unavailable)
+        }
 
         return ReserveSeatsUseCaseRes(orderId, hold.expiresAt, total)
     }
 
-    private fun seatPrices(eventId: Long, seats: List<EventSeatDto>): Map<Long, PriceDto> {
-        val tierPrices = eventPriceDao.findByEvent(eventId)
-        return seats.associate { seat ->
-            seat.id to (tierPrices[seat.priceTier]
-                ?: throw ValidationException("No price for tier ${seat.priceTier} on event $eventId"))
+    private fun priceEachSeat(eventId: Long, seats: List<EventSeatDto>): Map<Long, PriceDto> {
+        val tierPrices: Map<String, PriceDto> = eventPriceDao.findByEvent(eventId)
+
+        val prices = LinkedHashMap<Long, PriceDto>()
+        for (seat: EventSeatDto in seats) {
+            val price: PriceDto? = tierPrices[seat.priceTier]
+            if (price == null) {
+                throw ValidationException("No price for tier ${seat.priceTier} on event $eventId")
+            }
+            prices[seat.id] = price
         }
+        return prices
     }
 
-    private fun totalOf(prices: List<PriceDto>): PriceDto {
-        val currency = prices.first().currency
-        if (prices.any { it.currency != currency }) throw ValidationException("Mixed currencies in one order")
-        return PriceDto(prices.sumOf { it.amount }, currency)
+    private fun totalOf(prices: Collection<PriceDto>): PriceDto {
+        val currency: String = prices.first().currency
+        var sum: BigDecimal = BigDecimal.ZERO
+        for (price: PriceDto in prices) {
+            if (price.currency != currency) {
+                throw ValidationException("Mixed currencies in one order")
+            }
+            sum = sum.add(price.amount)
+        }
+        return PriceDto(sum, currency)
     }
 
-    private fun inDeadlockSafeOrder(eventSeatIds: List<Long>) = eventSeatIds.sorted()
+    private fun inDeadlockSafeOrder(eventSeatIds: List<Long>): List<Long> {
+        return eventSeatIds.sorted()
+    }
 }

@@ -5,7 +5,16 @@ import org.springframework.dao.TransientDataAccessException
 
 object TransientErrors {
     fun isTransient(error: Throwable): Boolean {
-        if (error is TicketDropException) return false
-        return generateSequence(error) { it.cause }.any { it is TransientDataAccessException }
+        if (error is TicketDropException) {
+            return false
+        }
+        var current: Throwable? = error
+        while (current != null) {
+            if (current is TransientDataAccessException) {
+                return true
+            }
+            current = current.cause
+        }
+        return false
     }
 }

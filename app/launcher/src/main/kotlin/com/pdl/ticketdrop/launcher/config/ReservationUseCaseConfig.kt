@@ -27,15 +27,21 @@ class ReservationUseCaseConfig {
         orderDao: OrderDao,
         clock: Clock,
         @Value("\${ticketdrop.hold-ttl:PT5M}") holdTtl: Duration,
-    ): ReserveSeatsUseCase = ReserveSeatsUseCaseImpl(eventDao, eventSeatDao, eventPriceDao, orderDao, clock, holdTtl)
+    ): ReserveSeatsUseCase {
+        return ReserveSeatsUseCaseImpl(eventDao, eventSeatDao, eventPriceDao, orderDao, clock, holdTtl)
+    }
 
     @Bean
-    fun getOrderUseCase(orderDao: OrderDao): GetOrderUseCase = GetOrderUseCaseImpl(orderDao)
+    fun getOrderUseCase(orderDao: OrderDao): GetOrderUseCase {
+        return GetOrderUseCaseImpl(orderDao)
+    }
 
     @Bean
     fun releaseExpiredHoldsUseCase(
         orderDao: OrderDao,
         eventSeatDao: EventSeatDao,
         clock: Clock,
-    ): ReleaseExpiredHoldsUseCase = ReleaseExpiredHoldsUseCaseImpl(orderDao, eventSeatDao, clock)
+    ): ReleaseExpiredHoldsUseCase {
+        return ReleaseExpiredHoldsUseCaseImpl(orderDao, eventSeatDao, clock)
+    }
 }

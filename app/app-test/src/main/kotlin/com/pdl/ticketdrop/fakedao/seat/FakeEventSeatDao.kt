@@ -6,43 +6,98 @@ import com.pdl.ticketdrop.dto.seat.SeatHoldDto
 import com.pdl.ticketdrop.enums.SeatStatus
 import java.time.Instant
 
-class FakeEventSeatDao(vararg seats: EventSeatDto) : EventSeatDao {
-    private val seats = seats.associateBy { it.id }.toMutableMap()
-    private val holds = mutableMapOf<Long, SeatHoldDto>()
+class FakeEventSeatDao(vararg initialSeats: EventSeatDto) : EventSeatDao {
+    private val seats = LinkedHashMap<Long, EventSeatDto>()
+    private val holds = HashMap<Long, SeatHoldDto>()
 
-    override fun findByEvent(eventId: Long): List<EventSeatDto> =
-        seats.values.filter { it.eventId == eventId }.sortedBy { it.id }
+    init {
+        for (seat: EventSeatDto in initialSeats) {
+            seats[seat.id] = seat
+        }
+    }
 
-    override fun findByIds(eventId: Long, ids: Collection<Long>): List<EventSeatDto> =
-        findByEvent(eventId).filter { it.id in ids }
+    override fun findByEvent(eventId: Long): List<EventSeatDto> {
+        val result = ArrayList<EventSeatDto>()
+        for (seat: EventSeatDto in seats.values) {
+            if (seat.eventId == eventId) {
+                result.add(seat)
+            }
+        }
+        result.sortBy { seat -> seat.id }
+        return result
+    }
+
+    override fun findByIds(eventId: Long, ids: Collection<Long>): List<EventSeatDto> {
+        val result = ArrayList<EventSeatDto>()
+        for (seat: EventSeatDto in findByEvent(eventId)) {
+            if (ids.contains(seat.id)) {
+                result.add(seat)
+            }
+        }
+        return result
+    }
 
     override fun tryHold(eventId: Long, eventSeatId: Long, hold: SeatHoldDto): Boolean {
-        val seat = seats[eventSeatId] ?: return false
-        if (seat.eventId != eventId || seat.status != SeatStatus.FREE) return false
+        val seat: EventSeatDto? = seats[eventSeatId]
+        if (seat == null || seat.eventId != eventId || seat.status != SeatStatus.FREE) {
+            return false
+        }
         seats[eventSeatId] = seat.copy(status = SeatStatus.HELD)
         holds[eventSeatId] = hold
         return true
     }
 
-    override fun markSoldForOrder(orderId: Long): Int = heldBy(orderId).onEach { id ->
-        seats[id] = seats.getValue(id).copy(status = SeatStatus.SOLD)
-    }.size
+    override fun markSoldForOrder(orderId: Long): Int {
+        val seatIds: List<Long> = heldBy(orderId)
+        for (id: Long in seatIds) {
+            seats[id] = seats.getValue(id).copy(status = SeatStatus.SOLD)
+        }
+        return seatIds.size
+    }
 
-    override fun releaseForOrder(orderId: Long): Int = heldBy(orderId).onEach { id ->
-        seats[id] = seats.getValue(id).copy(status = SeatStatus.FREE)
-        holds.remove(id)
-    }.size
+    override fun releaseForOrder(orderId: Long): Int {
+        val seatIds: List<Long> = heldBy(orderId)
+        for (id: Long in seatIds) {
+            seats[id] = seats.getValue(id).copy(status = SeatStatus.FREE)
+            holds.remove(id)
+        }
+        return seatIds.size
+    }
 
-    private fun heldBy(orderId: Long): List<Long> =
-        holds.filter { (id, hold) -> hold.orderId == orderId && seats.getValue(id).status == SeatStatus.HELD }.keys.toList()
+    override fun findOrderIdsWithExpiredHolds(now: Instant): List<Long> {
+        val orderIds = LinkedHashSet<Long>()
+        for ((seatId, hold) in holds) {
+            if (seats.getValue(seatId).status == SeatStatus.HELD && hold.expiresAt.isBefore(now)) {
+                orderIds.add(hold.orderId)
+            }
+        }
+        return ArrayList(orderIds)
+    }
 
-    override fun findOrderIdsWithExpiredHolds(now: Instant): List<Long> =
-        holds.filter { (id, hold) -> seats.getValue(id).status == SeatStatus.HELD && hold.expiresAt.isBefore(now) }
-            .values.map { it.orderId }.distinct()
+    override fun countByStatus(eventId: Long): Map<SeatStatus, Long> {
+        val counts = HashMap<SeatStatus, Long>()
+        for (seat: EventSeatDto in findByEvent(eventId)) {
+            val current: Long = counts.getOrDefault(seat.status, 0L)
+            counts[seat.status] = current + 1
+        }
+        return counts
+    }
 
-    override fun countByStatus(eventId: Long): Map<SeatStatus, Long> =
-        findByEvent(eventId).groupingBy { it.status }.eachCount().mapValues { it.value.toLong() }
+    fun statusOf(id: Long): SeatStatus {
+        return seats.getValue(id).status
+    }
 
-    fun statusOf(id: Long): SeatStatus = seats.getValue(id).status
-    fun holdOf(id: Long): SeatHoldDto? = holds[id]
+    fun holdOf(id: Long): SeatHoldDto? {
+        return holds[id]
+    }
+
+    private fun heldBy(orderId: Long): List<Long> {
+        val seatIds = ArrayList<Long>()
+        for ((seatId, hold) in holds) {
+            if (hold.orderId == orderId && seats.getValue(seatId).status == SeatStatus.HELD) {
+                seatIds.add(seatId)
+            }
+        }
+        return seatIds
+    }
 }

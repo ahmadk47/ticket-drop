@@ -9,9 +9,13 @@ import org.springframework.stereotype.Component
 @Component
 class AdminResponseFormatter {
 
-    fun format(stats: EventStatsDto) = EventStatsResponse(stats.eventId, stats.free, stats.held, stats.sold, stats.total)
+    fun format(stats: EventStatsDto): EventStatsResponse {
+        return EventStatsResponse(stats.eventId, stats.free, stats.held, stats.sold, stats.total)
+    }
 
-    fun format(entry: IntegrationLogEntryDto) = IntegrationLogResponse(
-        entry.id, entry.createdAt, entry.channel, entry.direction.name, entry.payloadRef, entry.status.name, entry.error, entry.attempts,
-    )
+    fun format(entry: IntegrationLogEntryDto): IntegrationLogResponse {
+        return IntegrationLogResponse(
+            entry.id, entry.createdAt, entry.channel, entry.direction.name, entry.payloadRef, entry.status.name, entry.error, entry.attempts,
+        )
+    }
 }

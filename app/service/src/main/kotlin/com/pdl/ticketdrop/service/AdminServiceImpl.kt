@@ -16,9 +16,12 @@ class AdminServiceImpl(
 ) : AdminService {
 
     @Transactional(readOnly = true)
-    override fun eventStats(eventId: Long): EventStatsDto = getEventStatsUseCase.execute(GetEventStatsUseCaseReq(eventId)).stats
+    override fun eventStats(eventId: Long): EventStatsDto {
+        return getEventStatsUseCase.execute(GetEventStatsUseCaseReq(eventId)).stats
+    }
 
     @Transactional(readOnly = true)
-    override fun integrationLog(limit: Int): List<IntegrationLogEntryDto> =
-        listIntegrationLogUseCase.execute(ListIntegrationLogUseCaseReq(limit)).entries
+    override fun integrationLog(limit: Int): List<IntegrationLogEntryDto> {
+        return listIntegrationLogUseCase.execute(ListIntegrationLogUseCaseReq(limit)).entries
+    }
 }

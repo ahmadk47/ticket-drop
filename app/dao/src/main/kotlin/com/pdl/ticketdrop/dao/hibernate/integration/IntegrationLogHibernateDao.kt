@@ -4,6 +4,7 @@ import com.pdl.ticketdrop.dao.IntegrationLogDao
 import com.pdl.ticketdrop.dao.hibernate.repository.IntegrationLogRepository
 import com.pdl.ticketdrop.dto.integration.IntegrationLogDto
 import com.pdl.ticketdrop.dto.integration.IntegrationLogEntryDto
+import com.pdl.ticketdrop.entities.TD_IntegrationLog
 import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Propagation
@@ -20,6 +21,11 @@ class IntegrationLogHibernateDao(
         integrationLogRepository.save(integrationLogEntityMapper.toEntity(entry))
     }
 
-    override fun findLatest(limit: Int): List<IntegrationLogEntryDto> =
-        integrationLogRepository.findAllByOrderByIdDesc(PageRequest.of(0, limit)).map(integrationLogEntityMapper::toEntry)
+    override fun findLatest(limit: Int): List<IntegrationLogEntryDto> {
+        val entries = ArrayList<IntegrationLogEntryDto>()
+        for (entity: TD_IntegrationLog in integrationLogRepository.findAllByOrderByIdDesc(PageRequest.of(0, limit))) {
+            entries.add(integrationLogEntityMapper.toEntry(entity))
+        }
+        return entries
+    }
 }

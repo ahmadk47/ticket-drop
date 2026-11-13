@@ -25,6 +25,7 @@ class PaymentResultPublisher(
         delayedRunner.runAfter(randomDelay()) { jmsTemplate.convertAndSend(properties.resultsQueue, body) }
     }
 
-    private fun randomDelay(): Duration =
-        Duration.ofMillis(Random.nextLong(properties.minDelay.toMillis(), properties.maxDelay.toMillis() + 1))
+    private fun randomDelay(): Duration {
+        return Duration.ofMillis(Random.nextLong(properties.minDelay.toMillis(), properties.maxDelay.toMillis() + 1))
+    }
 }

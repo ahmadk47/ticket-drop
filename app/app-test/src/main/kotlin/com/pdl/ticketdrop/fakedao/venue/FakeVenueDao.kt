@@ -4,10 +4,22 @@ import com.pdl.ticketdrop.dao.VenueDao
 import com.pdl.ticketdrop.dto.venue.VenueSeatingMapDto
 
 class FakeVenueDao : VenueDao {
-    val created = linkedMapOf<Long, VenueSeatingMapDto>()
-    private var nextId = 1L
+    val created = LinkedHashMap<Long, VenueSeatingMapDto>()
+    private var nextId: Long = 1L
 
-    override fun findIdByName(name: String): Long? = created.entries.firstOrNull { it.value.name == name }?.key
+    override fun findIdByName(name: String): Long? {
+        for ((id, map) in created) {
+            if (map.name == name) {
+                return id
+            }
+        }
+        return null
+    }
 
-    override fun createWithSeats(map: VenueSeatingMapDto): Long = nextId++.also { created[it] = map }
+    override fun createWithSeats(map: VenueSeatingMapDto): Long {
+        val id: Long = nextId
+        nextId = nextId + 1
+        created[id] = map
+        return id
+    }
 }

@@ -16,8 +16,12 @@ class PurchaseServiceImpl(
 ) : PurchaseService {
 
     @Transactional
-    override fun confirm(request: ConfirmPurchaseUseCaseReq): ConfirmPurchaseUseCaseRes = confirmPurchaseUseCase.execute(request)
+    override fun confirm(request: ConfirmPurchaseUseCaseReq): ConfirmPurchaseUseCaseRes {
+        return confirmPurchaseUseCase.execute(request)
+    }
 
     @Transactional
-    override fun fail(request: FailPurchaseUseCaseReq): FailPurchaseUseCaseRes = failPurchaseUseCase.execute(request)
+    override fun fail(request: FailPurchaseUseCaseReq): FailPurchaseUseCaseRes {
+        return failPurchaseUseCase.execute(request)
+    }
 }

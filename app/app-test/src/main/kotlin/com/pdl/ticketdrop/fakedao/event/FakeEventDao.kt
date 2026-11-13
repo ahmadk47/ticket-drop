@@ -3,9 +3,22 @@ package com.pdl.ticketdrop.fakedao.event
 import com.pdl.ticketdrop.dao.EventDao
 import com.pdl.ticketdrop.dto.event.EventDto
 
-class FakeEventDao(vararg events: EventDto) : EventDao {
-    private val events = events.associateBy { it.id }
+class FakeEventDao(vararg initialEvents: EventDto) : EventDao {
+    private val events = HashMap<Long, EventDto>()
 
-    override fun findAll(): List<EventDto> = events.values.sortedBy { it.startsAt }
-    override fun findById(id: Long): EventDto? = events[id]
+    init {
+        for (event: EventDto in initialEvents) {
+            events[event.id] = event
+        }
+    }
+
+    override fun findAll(): List<EventDto> {
+        val result = ArrayList<EventDto>(events.values)
+        result.sortBy { event -> event.startsAt }
+        return result
+    }
+
+    override fun findById(id: Long): EventDto? {
+        return events[id]
+    }
 }

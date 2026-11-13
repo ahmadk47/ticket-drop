@@ -10,7 +10,6 @@ import com.pdl.ticketdrop.integration.common.camel.TransportRetryProperties
 import com.pdl.ticketdrop.integration.common.camel.TransportRouteBuilder
 import com.pdl.ticketdrop.integration.common.message.PaymentFailedMessage
 import com.pdl.ticketdrop.integration.dispatcher.MessageDispatcher
-import com.pdl.ticketdrop.integration.payment.CamelPaymentPort
 import com.pdl.ticketdrop.integration.payment.config.PaymentIntegrationConfig
 import com.pdl.ticketdrop.integration.payment.config.PaymentProperties
 import org.apache.camel.Exchange
@@ -28,18 +27,18 @@ class PaymentRequestRoute(
 
     override fun onTransportFailure(definition: OnExceptionDefinition) {
         definition.handled(true).process { exchange ->
-            val orderId = exchange.message.getHeader(ORDER_ID_HEADER, Long::class.javaObjectType)
-            val error = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception::class.java)?.message ?: "unknown error"
-            log(orderId, IntegrationStatus.FAILED, error, exhaustedAttempts)
+            val orderId: Long = exchange.message.getHeader(ORDER_ID_HEADER, Long::class.javaObjectType)
+            val error: String = errorMessageOf(exchange)
+            log(orderId, IntegrationStatus.FAILED, error, exhaustedAttempts())
             dispatcher.dispatch(PaymentFailedMessage(orderId, "payment provider unreachable: $error"))
         }
     }
 
     override fun configureRoutes() {
-        from("${CamelPaymentPort.ENDPOINT}&concurrentConsumers=${properties.consumers}")
+        from("seda:payments?size=1000&concurrentConsumers=${properties.consumers}")
             .routeId(ROUTE_ID)
             .process { exchange ->
-                val request = exchange.message.getBody(PaymentRequestDto::class.java)
+                val request: PaymentRequestDto = exchange.message.getBody(PaymentRequestDto::class.java)
                 exchange.message.setHeader(ORDER_ID_HEADER, request.orderId)
                 exchange.message.body = objectMapper.writeValueAsString(request)
             }
@@ -47,16 +46,30 @@ class PaymentRequestRoute(
             .setHeader(Exchange.CONTENT_TYPE, constant("application/json"))
             .to(providerUri())
             .process { exchange ->
-                log(exchange.message.getHeader(ORDER_ID_HEADER, Long::class.javaObjectType), IntegrationStatus.SUCCESS, null, attempts(exchange))
+                val orderId: Long = exchange.message.getHeader(ORDER_ID_HEADER, Long::class.javaObjectType)
+                log(orderId, IntegrationStatus.SUCCESS, null, attempts(exchange))
             }
     }
 
-    private fun providerUri() =
-        if (properties.tlsEnabled) "${properties.providerUrl}?sslContextParameters=#${PaymentIntegrationConfig.PAYMENT_SSL_CONTEXT}"
-        else properties.providerUrl
+    private fun providerUri(): String {
+        if (properties.tlsEnabled) {
+            return "${properties.providerUrl}?sslContextParameters=#${PaymentIntegrationConfig.PAYMENT_SSL_CONTEXT}"
+        }
+        return properties.providerUrl
+    }
 
-    private fun log(orderId: Long, status: IntegrationStatus, error: String?, attempts: Int) =
-        integrationLogDao.record(IntegrationLogDto(CHANNEL, IntegrationDirection.OUT, "order:$orderId", status, error, attempts))
+    private fun errorMessageOf(exchange: Exchange): String {
+        val caught: Exception? = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception::class.java)
+        if (caught == null || caught.message == null) {
+            return "unknown error"
+        }
+        return caught.message!!
+    }
+
+    private fun log(orderId: Long, status: IntegrationStatus, error: String?, attempts: Int) {
+        val entry = IntegrationLogDto(CHANNEL, IntegrationDirection.OUT, "order:$orderId", status, error, attempts)
+        integrationLogDao.record(entry)
+    }
 
     companion object {
         const val ROUTE_ID = "payment-request"

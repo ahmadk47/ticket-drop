@@ -6,6 +6,8 @@ import com.pdl.ticketdrop.validation.Validator
 
 class CustomerRefRequiredRule : Validator<ReserveSeatsUseCaseReq> {
     override fun validate(target: ReserveSeatsUseCaseReq) {
-        if (target.customerRef.isBlank()) throw ValidationException("customerRef is required")
+        if (target.customerRef.isBlank()) {
+            throw ValidationException("customerRef is required")
+        }
     }
 }

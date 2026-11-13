@@ -14,13 +14,19 @@ class CamelDeadLetterPublisher(
 ) : DeadLetterPort {
 
     override fun send(message: InboundMessage, error: Throwable) {
-        val record = mapOf(
-            "messageType" to message::class.simpleName,
-            "channel" to message.channel,
-            "payloadRef" to message.payloadRef,
-            "error" to (error.message ?: error::class.simpleName),
-            "message" to message,
-        )
-        producerTemplate.sendBody(endpointUri, objectMapper.writeValueAsString(record))
+        var errorText: String? = error.message
+        if (errorText == null) {
+            errorText = error.javaClass.simpleName
+        }
+
+        val record = LinkedHashMap<String, Any?>()
+        record["messageType"] = message.javaClass.simpleName
+        record["channel"] = message.channel
+        record["payloadRef"] = message.payloadRef
+        record["error"] = errorText
+        record["message"] = message
+
+        val json: String = objectMapper.writeValueAsString(record)
+        producerTemplate.sendBody(endpointUri, json)
     }
 }

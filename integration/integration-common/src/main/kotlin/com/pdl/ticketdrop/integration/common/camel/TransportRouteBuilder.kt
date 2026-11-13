@@ -8,7 +8,7 @@ import org.apache.camel.model.OnExceptionDefinition
 abstract class TransportRouteBuilder(private val retry: TransportRetryProperties) : RouteBuilder() {
 
     final override fun configure() {
-        val onFailure = onException(Exception::class.java)
+        val onFailure: OnExceptionDefinition = onException(Exception::class.java)
             .maximumRedeliveries(retry.maximumRedeliveries)
             .redeliveryDelay(retry.redeliveryDelay.toMillis())
             .useExponentialBackOff()
@@ -23,10 +23,17 @@ abstract class TransportRouteBuilder(private val retry: TransportRetryProperties
 
     protected abstract fun configureRoutes()
 
-    protected val exhaustedAttempts: Int get() = retry.maximumRedeliveries + 1
+    protected fun exhaustedAttempts(): Int {
+        return retry.maximumRedeliveries + 1
+    }
 
     companion object {
-        fun attempts(exchange: Exchange): Int =
-            1 + (exchange.message.getHeader(Exchange.REDELIVERY_COUNTER, Int::class.javaObjectType) ?: 0)
+        fun attempts(exchange: Exchange): Int {
+            val redeliveries: Int? = exchange.message.getHeader(Exchange.REDELIVERY_COUNTER, Int::class.javaObjectType)
+            if (redeliveries == null) {
+                return 1
+            }
+            return 1 + redeliveries
+        }
     }
 }

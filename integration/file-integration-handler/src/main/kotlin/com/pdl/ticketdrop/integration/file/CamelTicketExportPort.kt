@@ -16,13 +16,11 @@ class CamelTicketExportPort(
 ) : TicketExportPort {
 
     override fun export(tickets: List<ETicketDto>) {
-        tickets.forEach { ticket ->
-            producerTemplate.sendBodyAndHeader(
-                "file:$outboundDir/${ticket.eventId}",
-                objectMapper.writeValueAsString(ticket),
-                Exchange.FILE_NAME,
-                "${ticket.orderId}-${ticket.code}.json",
-            )
+        for (ticket: ETicketDto in tickets) {
+            val folder: String = "file:$outboundDir/${ticket.eventId}"
+            val fileName: String = "${ticket.orderId}-${ticket.code}.json"
+            val json: String = objectMapper.writeValueAsString(ticket)
+            producerTemplate.sendBodyAndHeader(folder, json, Exchange.FILE_NAME, fileName)
         }
     }
 }

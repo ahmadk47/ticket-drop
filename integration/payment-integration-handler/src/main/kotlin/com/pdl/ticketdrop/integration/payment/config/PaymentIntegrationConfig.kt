@@ -14,14 +14,18 @@ class PaymentIntegrationConfig {
 
     @Bean(PAYMENT_SSL_CONTEXT)
     @ConditionalOnExpression("!'\${ticketdrop.payment.truststore-path:}'.isEmpty()")
-    fun paymentSslContext(properties: PaymentProperties) = SSLContextParameters().apply {
-        trustManagers = TrustManagersParameters().apply {
-            keyStore = KeyStoreParameters().apply {
-                resource = "file:${properties.truststorePath}"
-                password = properties.truststorePassword
-                type = "JKS"
-            }
-        }
+    fun paymentSslContext(properties: PaymentProperties): SSLContextParameters {
+        val truststore = KeyStoreParameters()
+        truststore.resource = "file:${properties.truststorePath}"
+        truststore.password = properties.truststorePassword
+        truststore.type = "JKS"
+
+        val trustManagers = TrustManagersParameters()
+        trustManagers.keyStore = truststore
+
+        val sslContext = SSLContextParameters()
+        sslContext.trustManagers = trustManagers
+        return sslContext
     }
 
     companion object {

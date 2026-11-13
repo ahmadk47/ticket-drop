@@ -18,9 +18,12 @@ class AdminController(
 ) {
 
     @GetMapping("/events/{eventId}/stats")
-    fun eventStats(@PathVariable eventId: Long): EventStatsResponse = adminResponseFormatter.format(adminService.eventStats(eventId))
+    fun eventStats(@PathVariable eventId: Long): EventStatsResponse {
+        return adminResponseFormatter.format(adminService.eventStats(eventId))
+    }
 
     @GetMapping("/integration-log")
-    fun integrationLog(@RequestParam(defaultValue = "100") limit: Int): List<IntegrationLogResponse> =
-        adminService.integrationLog(limit).map(adminResponseFormatter::format)
+    fun integrationLog(@RequestParam(defaultValue = "100") limit: Int): List<IntegrationLogResponse> {
+        return adminService.integrationLog(limit).map(adminResponseFormatter::format)
+    }
 }

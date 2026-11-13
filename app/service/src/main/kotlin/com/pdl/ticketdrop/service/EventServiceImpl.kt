@@ -18,12 +18,17 @@ class EventServiceImpl(
 ) : EventService {
 
     @Transactional(readOnly = true)
-    override fun listEvents(): List<EventDto> = listEventsUseCase.execute().events
+    override fun listEvents(): List<EventDto> {
+        return listEventsUseCase.execute().events
+    }
 
     @Transactional(readOnly = true)
-    override fun getEvent(eventId: Long): EventDto = getEventUseCase.execute(GetEventUseCaseReq(eventId)).event
+    override fun getEvent(eventId: Long): EventDto {
+        return getEventUseCase.execute(GetEventUseCaseReq(eventId)).event
+    }
 
     @Transactional(readOnly = true)
-    override fun getSeats(eventId: Long): List<EventSeatDto> =
-        getEventSeatsUseCase.execute(GetEventSeatsUseCaseReq(eventId)).seats
+    override fun getSeats(eventId: Long): List<EventSeatDto> {
+        return getEventSeatsUseCase.execute(GetEventSeatsUseCaseReq(eventId)).seats
+    }
 }

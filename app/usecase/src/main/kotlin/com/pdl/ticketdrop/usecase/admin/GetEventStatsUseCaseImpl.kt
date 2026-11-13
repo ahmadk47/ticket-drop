@@ -15,8 +15,20 @@ class GetEventStatsUseCaseImpl(
 
     override fun execute(request: GetEventStatsUseCaseReq): GetEventStatsUseCaseRes {
         getEventUseCase.execute(GetEventUseCaseReq(request.eventId))
-        val counts = eventSeatDao.countByStatus(request.eventId)
-        fun count(status: SeatStatus) = counts[status] ?: 0L
-        return GetEventStatsUseCaseRes(EventStatsDto(request.eventId, count(SeatStatus.FREE), count(SeatStatus.HELD), count(SeatStatus.SOLD)))
+
+        val counts: Map<SeatStatus, Long> = eventSeatDao.countByStatus(request.eventId)
+        val free: Long = countOf(counts, SeatStatus.FREE)
+        val held: Long = countOf(counts, SeatStatus.HELD)
+        val sold: Long = countOf(counts, SeatStatus.SOLD)
+
+        return GetEventStatsUseCaseRes(EventStatsDto(request.eventId, free, held, sold))
+    }
+
+    private fun countOf(counts: Map<SeatStatus, Long>, status: SeatStatus): Long {
+        val count: Long? = counts[status]
+        if (count == null) {
+            return 0L
+        }
+        return count
     }
 }

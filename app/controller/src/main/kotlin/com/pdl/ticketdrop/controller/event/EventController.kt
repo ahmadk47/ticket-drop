@@ -31,15 +31,19 @@ class EventController(
 ) {
 
     @GetMapping
-    fun listEvents(): List<EventResponse> = eventService.listEvents().map(eventResponseFormatter::format)
+    fun listEvents(): List<EventResponse> {
+        return eventService.listEvents().map(eventResponseFormatter::format)
+    }
 
     @GetMapping("/{eventId}")
-    fun getEvent(@PathVariable eventId: Long): EventResponse =
-        eventResponseFormatter.format(eventService.getEvent(eventId))
+    fun getEvent(@PathVariable eventId: Long): EventResponse {
+        return eventResponseFormatter.format(eventService.getEvent(eventId))
+    }
 
     @GetMapping("/{eventId}/seats")
-    fun getSeats(@PathVariable eventId: Long): List<SeatResponse> =
-        eventService.getSeats(eventId).map(seatResponseFormatter::format)
+    fun getSeats(@PathVariable eventId: Long): List<SeatResponse> {
+        return eventService.getSeats(eventId).map(seatResponseFormatter::format)
+    }
 
     @PostMapping("/{eventId}/reservations")
     @ResponseStatus(HttpStatus.CREATED)

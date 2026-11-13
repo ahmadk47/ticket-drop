@@ -27,7 +27,9 @@ class PaymentUseCaseConfig {
         orderDao: OrderDao,
         paymentPort: PaymentPort,
         @Value("\${ticketdrop.pricing.service-fee-per-seat:1.00}") serviceFeePerSeat: BigDecimal,
-    ): PayOrderUseCase = PayOrderUseCaseImpl(orderDao, paymentPort, serviceFeePerSeat)
+    ): PayOrderUseCase {
+        return PayOrderUseCaseImpl(orderDao, paymentPort, serviceFeePerSeat)
+    }
 
     @Bean
     fun confirmPurchaseUseCase(
@@ -36,10 +38,12 @@ class PaymentUseCaseConfig {
         ticketExportPort: TicketExportPort,
         @Qualifier(DispatcherPools.IMPORTS_BEAN) ticketExecutor: Executor,
         clock: Clock,
-    ): ConfirmPurchaseUseCase =
-        ConfirmPurchaseUseCaseImpl(orderDao, eventSeatDao, ticketExportPort, ticketExecutor, clock)
+    ): ConfirmPurchaseUseCase {
+        return ConfirmPurchaseUseCaseImpl(orderDao, eventSeatDao, ticketExportPort, ticketExecutor, clock)
+    }
 
     @Bean
-    fun failPurchaseUseCase(orderDao: OrderDao, eventSeatDao: EventSeatDao, clock: Clock): FailPurchaseUseCase =
-        FailPurchaseUseCaseImpl(orderDao, eventSeatDao, clock)
+    fun failPurchaseUseCase(orderDao: OrderDao, eventSeatDao: EventSeatDao, clock: Clock): FailPurchaseUseCase {
+        return FailPurchaseUseCaseImpl(orderDao, eventSeatDao, clock)
+    }
 }

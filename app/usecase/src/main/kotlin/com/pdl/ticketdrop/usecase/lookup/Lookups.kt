@@ -6,8 +6,21 @@ import com.pdl.ticketdrop.dto.event.EventDto
 import com.pdl.ticketdrop.dto.order.OrderDto
 import com.pdl.ticketdrop.exception.NotFoundException
 
-fun EventDao.requireEvent(eventId: Long): EventDto =
-    findById(eventId) ?: throw NotFoundException("Event $eventId not found")
+object Lookups {
 
-fun OrderDao.requireOrder(orderId: Long): OrderDto =
-    findById(orderId) ?: throw NotFoundException("Order $orderId not found")
+    fun requireEvent(eventDao: EventDao, eventId: Long): EventDto {
+        val event: EventDto? = eventDao.findById(eventId)
+        if (event == null) {
+            throw NotFoundException("Event $eventId not found")
+        }
+        return event
+    }
+
+    fun requireOrder(orderDao: OrderDao, orderId: Long): OrderDto {
+        val order: OrderDto? = orderDao.findById(orderId)
+        if (order == null) {
+            throw NotFoundException("Order $orderId not found")
+        }
+        return order
+    }
+}

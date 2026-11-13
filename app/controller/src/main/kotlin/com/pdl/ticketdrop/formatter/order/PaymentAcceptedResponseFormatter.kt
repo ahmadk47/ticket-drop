@@ -6,5 +6,7 @@ import org.springframework.stereotype.Component
 
 @Component
 class PaymentAcceptedResponseFormatter {
-    fun format(res: PayOrderUseCaseRes) = PaymentAcceptedResponse(res.orderId, res.status.name, res.charged.amount, res.charged.currency)
+    fun format(res: PayOrderUseCaseRes): PaymentAcceptedResponse {
+        return PaymentAcceptedResponse(res.orderId, res.status.name, res.charged.amount, res.charged.currency)
+    }
 }

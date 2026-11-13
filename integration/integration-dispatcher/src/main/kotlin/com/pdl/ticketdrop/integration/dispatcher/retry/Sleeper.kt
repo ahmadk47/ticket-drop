@@ -7,5 +7,7 @@ fun interface Sleeper {
 }
 
 object ThreadSleeper : Sleeper {
-    override fun sleep(duration: Duration) = Thread.sleep(duration.toMillis())
+    override fun sleep(duration: Duration) {
+        Thread.sleep(duration.toMillis())
+    }
 }

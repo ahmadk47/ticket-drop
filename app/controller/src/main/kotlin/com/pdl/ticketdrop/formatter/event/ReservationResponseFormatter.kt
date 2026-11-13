@@ -7,10 +7,12 @@ import org.springframework.stereotype.Component
 @Component
 class ReservationResponseFormatter {
 
-    fun format(res: ReserveSeatsUseCaseRes) = ReservationResponse(
-        orderId = res.orderId,
-        expiresAt = res.expiresAt,
-        totalAmount = res.total.amount,
-        currency = res.total.currency,
-    )
+    fun format(res: ReserveSeatsUseCaseRes): ReservationResponse {
+        return ReservationResponse(
+            orderId = res.orderId,
+            expiresAt = res.expiresAt,
+            totalAmount = res.total.amount,
+            currency = res.total.currency,
+        )
+    }
 }

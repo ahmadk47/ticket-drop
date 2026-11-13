@@ -5,6 +5,7 @@ import com.pdl.ticketdrop.dao.OrderDao
 import com.pdl.ticketdrop.enums.OrderStatus
 import com.pdl.ticketdrop.usecase.hold.response.ReleaseExpiredHoldsUseCaseRes
 import java.time.Clock
+import java.time.Instant
 
 class ReleaseExpiredHoldsUseCaseImpl(
     private val orderDao: OrderDao,
@@ -13,11 +14,17 @@ class ReleaseExpiredHoldsUseCaseImpl(
 ) : ReleaseExpiredHoldsUseCase {
 
     override fun execute(): ReleaseExpiredHoldsUseCaseRes {
-        val now = clock.instant()
-        val expired = eventSeatDao.findOrderIdsWithExpiredHolds(now).filter { orderId ->
-            orderDao.updateStatus(orderId, OrderStatus.PENDING_PAYMENT, OrderStatus.EXPIRED, null, now)
+        val now: Instant = clock.instant()
+        val candidates: List<Long> = eventSeatDao.findOrderIdsWithExpiredHolds(now)
+
+        val expired = ArrayList<Long>()
+        for (orderId: Long in candidates) {
+            val changed: Boolean = orderDao.updateStatus(orderId, OrderStatus.PENDING_PAYMENT, OrderStatus.EXPIRED, null, now)
+            if (changed) {
+                eventSeatDao.releaseForOrder(orderId)
+                expired.add(orderId)
+            }
         }
-        expired.forEach(eventSeatDao::releaseForOrder)
         return ReleaseExpiredHoldsUseCaseRes(expired)
     }
 }

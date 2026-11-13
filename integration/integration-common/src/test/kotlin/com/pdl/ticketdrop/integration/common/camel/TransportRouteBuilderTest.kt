@@ -22,7 +22,7 @@ class TransportRouteBuilderTest {
         var succeededAfterAttempts: Int? = null
 
         override fun onTransportFailure(definition: OnExceptionDefinition) {
-            definition.handled(true).process { failedAfterAttempts = exhaustedAttempts }
+            definition.handled(true).process { failedAfterAttempts = exhaustedAttempts() }
         }
 
         override fun configureRoutes() {

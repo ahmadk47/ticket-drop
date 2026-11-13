@@ -10,5 +10,7 @@ import org.springframework.context.annotation.Configuration
 class ImportUseCaseConfig {
 
     @Bean
-    fun importVenueUseCase(venueDao: VenueDao): ImportVenueUseCase = ImportVenueUseCaseImpl(venueDao)
+    fun importVenueUseCase(venueDao: VenueDao): ImportVenueUseCase {
+        return ImportVenueUseCaseImpl(venueDao)
+    }
 }

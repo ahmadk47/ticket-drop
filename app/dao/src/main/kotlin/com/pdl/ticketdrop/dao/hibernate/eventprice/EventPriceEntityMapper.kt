@@ -7,5 +7,7 @@ import org.springframework.stereotype.Component
 @Component
 class EventPriceEntityMapper {
 
-    fun toDto(entity: TD_EventPrice) = PriceDto(entity.amount, entity.currency)
+    fun toDto(entity: TD_EventPrice): PriceDto {
+        return PriceDto(entity.amount, entity.currency)
+    }
 }

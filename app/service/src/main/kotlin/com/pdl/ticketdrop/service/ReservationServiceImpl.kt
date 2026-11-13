@@ -10,5 +10,7 @@ import org.springframework.transaction.annotation.Transactional
 class ReservationServiceImpl(private val reserveSeatsUseCase: ReserveSeatsUseCase) : ReservationService {
 
     @Transactional
-    override fun reserve(request: ReserveSeatsUseCaseReq): ReserveSeatsUseCaseRes = reserveSeatsUseCase.execute(request)
+    override fun reserve(request: ReserveSeatsUseCaseReq): ReserveSeatsUseCaseRes {
+        return reserveSeatsUseCase.execute(request)
+    }
 }

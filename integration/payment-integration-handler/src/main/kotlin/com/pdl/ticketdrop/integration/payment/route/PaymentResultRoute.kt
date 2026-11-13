@@ -19,7 +19,8 @@ class PaymentResultRoute(
         from(properties.resultsEndpoint)
             .routeId(ROUTE_ID)
             .process { exchange ->
-                val result = objectMapper.readValue(exchange.message.getBody(String::class.java), PaymentResultDto::class.java)
+                val json: String = exchange.message.getBody(String::class.java)
+                val result: PaymentResultDto = objectMapper.readValue(json, PaymentResultDto::class.java)
                 dispatcher.dispatch(PaymentResultMessage(result))
             }
     }

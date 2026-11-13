@@ -15,12 +15,17 @@ import org.springframework.context.annotation.Configuration
 class EventUseCaseConfig {
 
     @Bean
-    fun listEventsUseCase(eventDao: EventDao): ListEventsUseCase = ListEventsUseCaseImpl(eventDao)
+    fun listEventsUseCase(eventDao: EventDao): ListEventsUseCase {
+        return ListEventsUseCaseImpl(eventDao)
+    }
 
     @Bean
-    fun getEventUseCase(eventDao: EventDao): GetEventUseCase = GetEventUseCaseImpl(eventDao)
+    fun getEventUseCase(eventDao: EventDao): GetEventUseCase {
+        return GetEventUseCaseImpl(eventDao)
+    }
 
     @Bean
-    fun getEventSeatsUseCase(getEventUseCase: GetEventUseCase, eventSeatDao: EventSeatDao): GetEventSeatsUseCase =
-        GetEventSeatsUseCaseImpl(getEventUseCase, eventSeatDao)
+    fun getEventSeatsUseCase(getEventUseCase: GetEventUseCase, eventSeatDao: EventSeatDao): GetEventSeatsUseCase {
+        return GetEventSeatsUseCaseImpl(getEventUseCase, eventSeatDao)
+    }
 }

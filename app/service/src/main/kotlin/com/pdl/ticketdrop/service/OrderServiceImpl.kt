@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional
 class OrderServiceImpl(private val getOrderUseCase: GetOrderUseCase) : OrderService {
 
     @Transactional(readOnly = true)
-    override fun getOrder(orderId: Long): OrderDto =
-        getOrderUseCase.execute(GetOrderUseCaseReq(orderId)).order
+    override fun getOrder(orderId: Long): OrderDto {
+        return getOrderUseCase.execute(GetOrderUseCaseReq(orderId)).order
+    }
 }
