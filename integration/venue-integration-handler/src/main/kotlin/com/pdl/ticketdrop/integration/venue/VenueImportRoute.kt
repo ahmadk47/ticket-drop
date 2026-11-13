@@ -15,14 +15,10 @@ class VenueImportRoute(
 
     override fun configure() {
         from(inboundUri)
-            .routeId(ROUTE_ID)
+            .routeId("venue-import")
             .process { exchange ->
                 val fileName = exchange.message.getHeader(Exchange.FILE_NAME, String::class.java)
                 dispatcher.dispatch(VenueSeatingMapMessage(fileName, exchange.message.getBody(String::class.java)))
             }
-    }
-
-    companion object {
-        const val ROUTE_ID = "venue-import"
     }
 }

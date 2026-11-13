@@ -9,10 +9,6 @@ import org.springframework.stereotype.Component
 class CamelPaymentPort(private val producerTemplate: ProducerTemplate) : PaymentPort {
 
     override fun requestPayment(request: PaymentRequestDto) {
-        producerTemplate.sendBody(ENDPOINT, request)
-    }
-
-    companion object {
-        const val ENDPOINT = "seda:payments?size=1000"
+        producerTemplate.sendBody("seda:payments?size=1000", request)
     }
 }

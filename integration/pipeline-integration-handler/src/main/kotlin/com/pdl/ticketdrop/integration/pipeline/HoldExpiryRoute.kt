@@ -9,15 +9,11 @@ class HoldExpiryRoute(private val holdService: HoldService) : RouteBuilder() {
 
     override fun configure() {
         from("timer:hold-expiry?period={{ticketdrop.holds.expiry-check-period:10s}}&delay={{ticketdrop.holds.expiry-check-delay:10s}}")
-            .routeId(ROUTE_ID)
+            .routeId("hold-expiry")
             .process { exchange ->
                 val expired = holdService.releaseExpiredHolds().expiredOrderIds
                 if (expired.isNotEmpty()) log.info("Expired orders {}", expired)
                 exchange.message.body = expired.size
             }
-    }
-
-    companion object {
-        const val ROUTE_ID = "hold-expiry"
     }
 }
