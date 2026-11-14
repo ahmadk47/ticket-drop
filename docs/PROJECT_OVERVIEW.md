@@ -2,7 +2,7 @@
 
 Living document. Update it in the same commit as every finished task: tick the item, add the commit hash, bump "Last updated" and move "Next up".
 
-Last updated: 2026-11-13
+Last updated: 2026-11-14
 
 ---
 
@@ -15,7 +15,7 @@ The one rule the system must never break is: **a seat is never sold twice.** Eve
 How a purchase works:
 
 1. A customer picks seats on an event's seat map, types their name and reserves them. There is no sign-in. The seats move from `FREE` to `HELD` for 5 minutes and a `PENDING_PAYMENT` order is created.
-2. The customer pays. The payment request is queued and sent to a (mock) payment provider over HTTPS. If the provider is down, the call is retried a few times before the order fails.
+2. The customer pays. The payment request is queued and sent to a (mock) payment provider over HTTP. If the provider is down, the call is retried a few times before the order fails.
 3. The provider answers asynchronously over ActiveMQ. A dispatcher picks the result up and processes it on a worker thread pool. If paid, seats become `SOLD` and e-tickets are generated in parallel; if it failed, seats go back to `FREE`.
 4. If nobody pays within 5 minutes, a timer releases the hold.
 
@@ -31,7 +31,6 @@ Around that core, venues upload seating maps over SFTP and e-tickets are written
 | Dispatcher | one component routes every inbound message type to its handler (Phase 3) |
 | Multithreading | dispatcher thread pools, SEDA consumers, parallel e-tickets, oversell race test (Phases 1, 3) |
 | Retry mechanism | Camel redelivery for transport errors + dispatcher retry policy for transient DB errors (Phase 3) |
-| JKS | HTTPS to the payment mock: its certificate keystore and the backend's truststore (Phase 3) |
 | CORS | lets the Angular dev server call the backend (`controller/config/CorsConfig.kt`) |
 | Kotlin | the whole backend |
 | Angular | event list, seat map, checkout, admin page (Phase 4) |
@@ -40,7 +39,7 @@ Around that core, venues upload seating maps over SFTP and e-tickets are written
 | Head First design patterns | used across modules, mapped in `docs/PATTERNS.md` |
 | Build and distribute artifacts | Jib images, bin tarball, GitHub Packages, GitHub Actions (Phase 5) |
 
-Kept out on purpose: sign-in and roles, promo codes, attendance export, seat-event broadcasts, waiting room, refunds, live push (the UI polls). Sign-in, promo codes, attendance export and the seat-events topic were built and then removed on 2026-11-13 to keep the project focused on its main features.
+Kept out on purpose: sign-in and roles, JKS keystores and HTTPS, promo codes, attendance export, seat-event broadcasts, waiting room, refunds, live push (the UI polls). Sign-in, promo codes, attendance export and the seat-events topic were built and then removed on 2026-11-13, and HTTPS with JKS keystores on 2026-11-14, to keep the project focused on its main features.
 
 ---
 
@@ -73,7 +72,7 @@ Phase 2 plan (removed later): [part 1](superpowers/plans/2026-11-10-phase-2-secu
 |---|---|---|
 | 1 Foundation | backend that lists events/seats, reserves without overselling, shows orders | done |
 | 2 Security | login, JWT + JKS, roles, CORS, optional HTTPS | done, then removed (only CORS kept) |
-| 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTPS, SFTP, files, timer | done |
+| 3 Integration | Camel, queues, dispatcher, thread pools, retry + DLQ, payment mock over HTTP, SFTP, files, timer | done |
 | 4 Angular | event list, seat map, checkout, admin page | done |
 | 5 Quality + delivery | integration tests, K6, refactoring, artifacts + CI, patterns doc | done |
 
@@ -111,9 +110,9 @@ Built and working, then removed to simplify the project. Only CORS stayed, moved
 
 - [x] `integration/` parent, `integration-common` (Camel error handler with redelivery, DLQ, `integration_log`)
 - [x] `integration-dispatcher`: typed messages, handler registry, `payments` and `imports` thread pools, retry policies
-- [x] Artemis in docker-compose + payment mock (HTTPS from its own JKS, declines `customer2`)
+- [x] Artemis in docker-compose + payment mock (declines `customer2`; HTTPS with JKS removed on 2026-11-14, now plain HTTP)
 - [x] SFTP server in docker-compose (`atmoz/sftp`, user `venues`)
-- [x] Payment: `POST /orders/{id}/payment` → `seda:payments` → HTTPS (truststore) → result on ActiveMQ → dispatcher → confirm / fail
+- [x] Payment: `POST /orders/{id}/payment` → `seda:payments` → HTTP → result on ActiveMQ → dispatcher → confirm / fail
 - [x] Parallel e-ticket generation and file export
 - [x] ~~Seat events on an Artemis topic~~ (removed: nothing consumed it)
 - [x] Hold-expiry timer route (`pipeline-integration-handler`, every 10 s)
@@ -150,11 +149,10 @@ All phases done and the feature set trimmed. Next: rework the project guide arti
 - This document is updated in the same commit as each finished task.
 - Commit messages follow Conventional Commits: `feat|fix|docs|style|refactor|perf|test|chore|bug`.
 - No company names, packages or emails in this repo; author is `Ahmad Khalil <ahmadkhalil.af@gmail.com>` (set in the repo's local git config).
-- Keystores and passwords are generated locally and never committed.
 - Naming: JPA entities are `TD_<Name>` (e.g. `TD_EventSeat`), tables are `TD_*` (e.g. `TD_EVENT_SEAT`); new tables get the prefix from their first changeset.
 - Build through the Maven reactor (`mvn -pl <module> -am ...`), never from stale jars in `~/.m2`.
-- Ports: backend `8090`, payment mock `9443`, Postgres `5433`, Angular `4200` (8080 is taken locally).
+- Ports: backend `8090`, payment mock `9090`, Postgres `5433`, Angular `4200` (8080 is taken locally).
 
 ## 5. Running what exists today
 
-See the README: generate the payment-mock keystores once, migrate, then run on `8090`. No sign-in; the payment mock always declines the buyer name `customer2`.
+See the README: start the containers, migrate, then run on `8090`. No sign-in; the payment mock always declines the buyer name `customer2`.

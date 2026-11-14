@@ -7,8 +7,4 @@ data class PaymentProperties(
     val providerUrl: String,
     val resultsEndpoint: String = "jms:queue:payments.results",
     val consumers: Int = 10,
-    val truststorePath: String = "",
-    val truststorePassword: String = "",
-) {
-    val tlsEnabled get() = truststorePath.isNotBlank()
-}
+)

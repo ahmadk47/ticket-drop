@@ -1,12 +1,5 @@
 server:
-  port: ${PAYMENT_MOCK_PORT:9443}
-  ssl:
-    enabled: true
-    key-store: ${PAYMENT_MOCK_KEYSTORE_PATH}
-    key-store-type: JKS
-    key-store-password: ${PAYMENT_MOCK_KEYSTORE_PASSWORD}
-    key-alias: payment-mock
-    key-password: ${PAYMENT_MOCK_KEY_PASSWORD}
+  port: ${PAYMENT_MOCK_PORT:9090}
 
 spring:
   application:

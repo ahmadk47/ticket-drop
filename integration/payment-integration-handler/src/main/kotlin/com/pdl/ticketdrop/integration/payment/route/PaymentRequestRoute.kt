@@ -10,7 +10,6 @@ import com.pdl.ticketdrop.integration.common.camel.TransportRetryProperties
 import com.pdl.ticketdrop.integration.common.camel.TransportRouteBuilder
 import com.pdl.ticketdrop.integration.common.message.PaymentFailedMessage
 import com.pdl.ticketdrop.integration.dispatcher.MessageDispatcher
-import com.pdl.ticketdrop.integration.payment.config.PaymentIntegrationConfig
 import com.pdl.ticketdrop.integration.payment.config.PaymentProperties
 import org.apache.camel.Exchange
 import org.apache.camel.model.OnExceptionDefinition
@@ -44,18 +43,11 @@ class PaymentRequestRoute(
             }
             .setHeader(Exchange.HTTP_METHOD, constant("POST"))
             .setHeader(Exchange.CONTENT_TYPE, constant("application/json"))
-            .to(providerUri())
+            .to(properties.providerUrl)
             .process { exchange ->
                 val orderId: Long = exchange.message.getHeader(ORDER_ID_HEADER, Long::class.javaObjectType)
                 log(orderId, IntegrationStatus.SUCCESS, null, attempts(exchange))
             }
-    }
-
-    private fun providerUri(): String {
-        if (properties.tlsEnabled) {
-            return "${properties.providerUrl}?sslContextParameters=#${PaymentIntegrationConfig.PAYMENT_SSL_CONTEXT}"
-        }
-        return properties.providerUrl
     }
 
     private fun errorMessageOf(exchange: Exchange): String {

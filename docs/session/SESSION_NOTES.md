@@ -12,7 +12,7 @@ Handoff for the next session. Pick up from "Next up".
 
 ## Next up
 
-1. **Rework the project guide artifact.** Current version: https://claude.ai/artifact/2NHDt2rKnA7ggW8dPw7Wtc (source copy: `docs/session/project-guide-artifact-v1.html`). Feedback: it does not explain the technologies. The new version must explain each technology (Camel, Artemis/JMS, SEDA/direct, SFTP, dispatcher + thread pools, retry, JKS (payment HTTPS), CORS, Liquibase, Testcontainers, k6, Jib, Angular) — what it is, why it is used here, where it lives in the code — while staying short and sectioned (project and its use, how to launch, design patterns and why they fit).
+1. **Rework the project guide artifact.** Current version: https://claude.ai/artifact/2NHDt2rKnA7ggW8dPw7Wtc (source copy: `docs/session/project-guide-artifact-v1.html`). Feedback: it does not explain the technologies. The new version must explain each technology (Camel, Artemis/JMS, SEDA/direct, SFTP, dispatcher + thread pools, retry, CORS, Liquibase, Testcontainers, k6, Jib, Angular) — what it is, why it is used here, where it lives in the code — while staying short and sectioned (project and its use, how to launch, design patterns and why they fit).
 2. Check the first CI run on GitHub (Actions tab) after the next push.
 
 ## Running locally (as left)
@@ -21,7 +21,7 @@ Handoff for the next session. Pick up from "Next up".
 |---|---|---|
 | UI (`ng serve`) | http://localhost:4200 | no sign-in; buyer name `customer2` is always declined |
 | Backend | http://localhost:8090 | — |
-| Payment mock | https://localhost:9443/payments | — |
+| Payment mock | http://localhost:9090/payments | — |
 | Postgres | `localhost:5433`, db `ticketdrop`, schema `public`, tables `td_*` | `ticketdrop` / `ticketdrop` (port 5432 is a different, unrelated Postgres) |
 | Artemis | `localhost:61616`, console http://localhost:8161 | `artemis` / `artemis` |
 | SFTP | `localhost:2222`, folder `inbound/` (seating maps in) | `venues` / `venues-pass` |
@@ -29,7 +29,6 @@ Handoff for the next session. Pick up from "Next up".
 Start everything again (repo root):
 
 ```bash
-source config/keystores/keystores.env
 docker compose up -d postgres artemis sftp
 SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/ticketdrop SPRING_DATASOURCE_USERNAME=ticketdrop \
 SPRING_DATASOURCE_PASSWORD=ticketdrop SPRING_LIQUIBASE_CONTEXTS=dev java -jar liquibase/target/liquibase-1.0-SNAPSHOT-exec.jar

@@ -1,8 +1,7 @@
 # Ticket Drop Engine
 
 Concert flash-sale backend: reserve seats under heavy load without overselling.
-Learning POC for Apache Camel, message queues, SFTP, a multithreaded dispatcher, retry, JKS (payment
-provider TLS), CORS, Kotlin, Angular, refactoring, design patterns, integration/performance testing and artifact distribution.
+Learning POC for Apache Camel, message queues, SFTP, a multithreaded dispatcher, retry, CORS, Kotlin, Angular, refactoring, design patterns, integration/performance testing and artifact distribution.
 
 Project overview and status: [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md)
 Design: [docs/superpowers/specs/2026-10-03-ticket-drop-design.md](docs/superpowers/specs/2026-10-03-ticket-drop-design.md)
@@ -10,15 +9,13 @@ Design: [docs/superpowers/specs/2026-10-03-ticket-drop-design.md](docs/superpowe
 ## Run locally
 
 ```bash
-scripts/generate-keystores.sh          # once: payment-mock TLS keystore + truststore (gitignored)
-source config/keystores/keystores.env
 mvn clean install
 docker compose up -d postgres artemis
 SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5433/ticketdrop \
 SPRING_DATASOURCE_USERNAME=ticketdrop SPRING_DATASOURCE_PASSWORD=ticketdrop \
 SPRING_LIQUIBASE_CONTEXTS=dev \
 java -jar liquibase/target/liquibase-1.0-SNAPSHOT-exec.jar
-java -jar payment-mock/target/payment-mock-1.0-SNAPSHOT.jar                            # https://localhost:9443 (payment provider mock)
+java -jar payment-mock/target/payment-mock-1.0-SNAPSHOT.jar                            # http://localhost:9090 (payment provider mock)
 java -jar app/launcher/target/launcher-1.0-SNAPSHOT.jar                                # http://localhost:8090
 ```
 
