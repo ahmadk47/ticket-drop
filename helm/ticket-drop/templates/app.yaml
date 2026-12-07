@@ -1,0 +1,108 @@
+{{- $name := printf "%s-backend" (include "ticket-drop.name" .) }}
+{{- $secret := printf "%s-credentials" (include "ticket-drop.name" .) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "ticket-drop.labels" . | nindent 4 }}
+    app.kubernetes.io/name: backend
+spec:
+  replicas: {{ .Values.app.replicas }}
+  selector:
+    matchLabels:
+      {{- include "ticket-drop.selector" (dict "root" $ "component" "backend") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ticket-drop.labels" . | nindent 8 }}
+        app.kubernetes.io/name: backend
+      annotations:
+        checksum/credentials: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        # Schema migration (and the demo seed with the "dev" context). Liquibase locks the
+        # changelog table, so several replicas starting together migrate only once.
+        - name: liquibase
+          image: {{ include "ticket-drop.image" (dict "root" $ "module" "liquibase") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: {{ include "ticket-drop.dbUrl" . | quote }}
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: { secretKeyRef: { name: {{ $secret }}, key: db-username } }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ $secret }}, key: db-password } }
+            - name: SPRING_LIQUIBASE_CONTEXTS
+              value: {{ .Values.liquibase.contexts | quote }}
+      containers:
+        - name: backend
+          image: {{ include "ticket-drop.image" (dict "root" $ "module" "launcher") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8090
+          env:
+            - name: DB_URL
+              value: {{ include "ticket-drop.dbUrl" . | quote }}
+            - name: DB_USERNAME
+              valueFrom: { secretKeyRef: { name: {{ $secret }}, key: db-username } }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ $secret }}, key: db-password } }
+            - name: ARTEMIS_URL
+              value: {{ include "ticket-drop.artemisUrl" . | quote }}
+            - name: ARTEMIS_USER
+              valueFrom: { secretKeyRef: { name: {{ $secret }}, key: artemis-user } }
+            - name: ARTEMIS_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ $secret }}, key: artemis-password } }
+            - name: PAYMENT_PROVIDER_URL
+              value: {{ include "ticket-drop.paymentUrl" . | quote }}
+            - name: VENUES_INBOUND_URI
+              valueFrom: { secretKeyRef: { name: {{ $secret }}, key: venues-inbound-uri } }
+            - name: CORS_ALLOWED_ORIGINS
+              value: {{ .Values.app.corsAllowedOrigins | quote }}
+            - name: TICKETS_OUTBOUND_DIR
+              value: /data/tickets/outbound
+            {{- with .Values.app.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /events
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 60
+            periodSeconds: 10
+          volumeMounts:
+            - name: tickets
+              mountPath: /data/tickets
+          {{- with .Values.app.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: tickets
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "ticket-drop.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.app.service.type }}
+  selector:
+    {{- include "ticket-drop.selector" (dict "root" $ "component" "backend") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.app.service.port }}
+      targetPort: http

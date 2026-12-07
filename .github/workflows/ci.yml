@@ -99,30 +99,72 @@ jobs:
           retention-days: 7
 
   #------------------------------------------
-  #-----------DEPLOY + E2E + LOG CHECK-------
-  # Deploys the stack on the runner, runs the E2E flows, then checks the process logs.
-  e2e:
+  #--------DEPLOY (HELM) + E2E + LOG CHECK---
+  # Builds the images, deploys the Helm chart into a throwaway kind cluster on the runner,
+  # runs the E2E flows against it, then checks the pod logs.
+  deploy:
     needs: build
     runs-on: ubuntu-latest
+    env:
+      IMAGE_TAG: 0.0.0-ci
+      NAMESPACE: ticket-drop
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy the stack
-        uses: ./.github/actions/deploy-stack
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: azure/setup-helm@v4
+      - name: Lint the chart
+        run: |
+          helm lint helm/ticket-drop
+          helm template ticket-drop helm/ticket-drop > /dev/null
+      - name: Build the images
+        run: |
+          mvn -B -q install -DskipTests -Drevision=${IMAGE_TAG}
+          mvn -B -q -pl app/launcher,liquibase,payment-mock jib:dockerBuild -Drevision=${IMAGE_TAG}
+      - name: Create the kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: ticket-drop
+      - name: Load the images into kind
+        run: |
+          for m in launcher liquibase payment-mock; do
+            kind load docker-image --name ticket-drop ghcr.io/ahmadk47/ticket-drop-$m:${IMAGE_TAG}
+          done
+      - name: Deploy with Helm
+        run: |
+          helm upgrade --install ticket-drop helm/ticket-drop -n ${NAMESPACE} --create-namespace \
+            --set image.tag=${IMAGE_TAG} --wait --timeout 10m
+      - name: Port-forward the backend
+        run: |
+          nohup kubectl -n ${NAMESPACE} port-forward svc/ticket-drop-backend 8090:8090 > port-forward.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:8090/events > /dev/null && break; sleep 2; done
+          curl -sf localhost:8090/events > /dev/null
       - name: E2E tests
         run: bash .github/scripts/e2e.sh
       - name: No seat is oversold
         if: always()
         run: |
-          OVERSOLD=$(docker exec -i ticketdrop-postgres psql -U ticketdrop -d ticketdrop -tA < k6/oversell_check.sql)
+          OVERSOLD=$(kubectl -n ${NAMESPACE} exec -i ticket-drop-postgres-0 -- psql -U ticketdrop -d ticketdrop -tA < k6/oversell_check.sql)
           [ -z "$OVERSOLD" ] || { echo "oversold seats:"; echo "$OVERSOLD"; exit 1; }
+      - name: Collect pod logs
+        if: always()
+        run: bash .github/scripts/collect-pod-logs.sh ${NAMESPACE} logs
       - name: Check deployment logs
         if: always()
         continue-on-error: true
         run: bash .github/scripts/check-logs.sh logs
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl -n ${NAMESPACE} get all
+          kubectl -n ${NAMESPACE} get events --sort-by=.lastTimestamp | tail -50
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: e2e-logs
+          name: deploy-logs
           path: logs/
           retention-days: 7
 
@@ -166,7 +208,7 @@ jobs:
   #------------------PUBLISH-----------------
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, ui, e2e]
+    needs: [build, ui, deploy]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -187,6 +229,16 @@ jobs:
           mvn -B deploy -DskipTests -Drevision=${REVISION#v} -s .github/maven-settings.xml
           mvn -B -pl app/launcher,liquibase,payment-mock jib:build -DskipTests -Drevision=${REVISION#v} \
             -Djib.to.auth.username=${{ github.actor }} -Djib.to.auth.password=${GITHUB_TOKEN}
+      - uses: azure/setup-helm@v4
+      - name: Publish the Helm chart to ghcr.io
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REVISION: ${{ github.ref_name }}
+        run: |
+          VERSION=${REVISION#v}
+          helm package helm/ticket-drop --version ${VERSION} --app-version ${VERSION}
+          echo "${GITHUB_TOKEN}" | helm registry login ghcr.io -u ${{ github.actor }} --password-stdin
+          helm push ticket-drop-${VERSION}.tgz oci://ghcr.io/ahmadk47/charts
 
   #------------------------------------------
   #-------------RELEASE ARTIFACTS------------
@@ -217,15 +269,32 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "tag '$TAG' is not vX.Y.Z"; exit 1; }
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --generate-notes --title "$TAG"
+          VERSION=${TAG#v}
+
+          # Run instructions and the Compose file, with this release's image/chart version.
+          mkdir -p release-assets
+          sed "s/__VERSION__/${VERSION}/g" .github/release/docker-compose.yml > release-assets/docker-compose.yml
+          sed "s/__VERSION__/${VERSION}/g" .github/release/notes.md > release-notes.md
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Re-run on an existing release: put the run instructions above its current notes, once.
+            BODY=$(gh release view "$TAG" --json body -q .body)
+            if ! grep -q '^## Run this release' <<< "$BODY"; then
+              { cat release-notes.md; echo; echo "$BODY"; } > merged-notes.md
+              gh release edit "$TAG" --notes-file merged-notes.md
+            fi
+          else
+            gh release create "$TAG" --verify-tag --generate-notes --notes-file release-notes.md --title "$TAG"
+          fi
 
           BUNDLE="ticket-drop-${TAG}"
           mkdir -p "${BUNDLE}/load-tests"
           cp k6/*.js k6/*.sql k6/README.md "${BUNDLE}/load-tests/"
-          cp docker-compose.yml README.md "${BUNDLE}/"
+          cp release-assets/docker-compose.yml README.md "${BUNDLE}/"
           gh release view "$TAG" --json body -q .body > "${BUNDLE}/CHANGELOG.md"
           zip -qr "${BUNDLE}.zip" "${BUNDLE}"
 
           gh release upload "$TAG" --clobber \
             "${BUNDLE}.zip" \
+            release-assets/docker-compose.yml \
             app/launcher/target/ticket-drop-*-bin.tar.gz

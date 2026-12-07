@@ -33,14 +33,18 @@ wait_for_status() {
 
 echo "E2E against ${BASE_URL}"
 
+# Use seats that are still free, so the checks also pass on a deployment that was tested before.
+read -r SEAT_A SEAT_B SEAT_C <<< "$(curl -s "${BASE_URL}/events/${EVENT_ID}/seats" | jq -r '[.[] | select(.status == "FREE") | .id][:3] | map(tostring) | join(" ")')"
+if [ -z "${SEAT_C:-}" ]; then echo "  FAIL  event ${EVENT_ID} has fewer than 3 free seats"; exit 1; fi
+
 request GET /events
 if [ "$STATUS" = 200 ] && [ "$(jq 'length' <<< "$BODY")" -gt 0 ]; then pass "events are listed"; else fail "events are listed (HTTP $STATUS)"; fi
 
-request POST "/events/${EVENT_ID}/reservations" '{"customerRef":"customer1","seatIds":[100,101]}'
+request POST "/events/${EVENT_ID}/reservations" "{\"customerRef\":\"customer1\",\"seatIds\":[${SEAT_A},${SEAT_B}]}"
 ORDER_OK=$(jq -r '.orderId // empty' <<< "$BODY" 2>/dev/null)
-if [ "$STATUS" = 201 ] && [ -n "$ORDER_OK" ]; then pass "seats 100,101 reserved (order $ORDER_OK)"; else fail "reserve seats 100,101 (HTTP $STATUS)"; fi
+if [ "$STATUS" = 201 ] && [ -n "$ORDER_OK" ]; then pass "seats ${SEAT_A},${SEAT_B} reserved (order $ORDER_OK)"; else fail "reserve seats ${SEAT_A},${SEAT_B} (HTTP $STATUS)"; fi
 
-request POST "/events/${EVENT_ID}/reservations" '{"customerRef":"customer3","seatIds":[101]}'
+request POST "/events/${EVENT_ID}/reservations" "{\"customerRef\":\"customer3\",\"seatIds\":[${SEAT_B}]}"
 if [ "$STATUS" = 409 ]; then pass "held seat cannot be booked twice"; else fail "double booking rejected (HTTP $STATUS)"; fi
 
 if [ -n "$ORDER_OK" ]; then
@@ -49,14 +53,14 @@ if [ -n "$ORDER_OK" ]; then
   if wait_for_status "$ORDER_OK" PAID; then pass "order $ORDER_OK is PAID"; else fail "order $ORDER_OK reaches PAID"; fi
 fi
 
-request POST "/events/${EVENT_ID}/reservations" '{"customerRef":"customer2","seatIds":[102]}'
+request POST "/events/${EVENT_ID}/reservations" "{\"customerRef\":\"customer2\",\"seatIds\":[${SEAT_C}]}"
 ORDER_DECLINED=$(jq -r '.orderId // empty' <<< "$BODY" 2>/dev/null)
 if [ "$STATUS" = 201 ] && [ -n "$ORDER_DECLINED" ]; then
-  pass "seat 102 reserved for customer2 (order $ORDER_DECLINED)"
+  pass "seat ${SEAT_C} reserved for customer2 (order $ORDER_DECLINED)"
   request POST "/orders/${ORDER_DECLINED}/payment"
   if wait_for_status "$ORDER_DECLINED" FAILED; then pass "customer2 payment is declined"; else fail "customer2 payment is declined"; fi
 else
-  fail "reserve seat 102 for customer2 (HTTP $STATUS)"
+  fail "reserve seat ${SEAT_C} for customer2 (HTTP $STATUS)"
 fi
 
 request GET "/admin/events/${EVENT_ID}/stats"

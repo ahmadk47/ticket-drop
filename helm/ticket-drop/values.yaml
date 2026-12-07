@@ -1,0 +1,64 @@
+image:
+  registry: ghcr.io/ahmadk47
+  # Defaults to the chart appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+app:
+  replicas: 1
+  service:
+    type: ClusterIP
+    port: 8090
+  corsAllowedOrigins: "http://localhost:4200"
+  resources: {}
+  extraEnv: []
+
+# Runs as an init container of the app: migrates the schema before the backend starts.
+liquibase:
+  # "dev" also loads the demo event and seats; set to "" for an empty schema.
+  contexts: dev
+
+paymentMock:
+  enabled: true
+  service:
+    port: 9090
+  resources: {}
+
+# Used when paymentMock.enabled is false.
+externalPaymentProviderUrl: ""
+
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+  database: ticketdrop
+  username: ticketdrop
+  password: ticketdrop
+  persistence:
+    enabled: false
+    size: 1Gi
+  # Used when postgres.enabled is false, e.g. jdbc:postgresql://db.example:5432/ticketdrop
+  externalUrl: ""
+
+artemis:
+  enabled: true
+  image: apache/activemq-artemis:2.31.2
+  user: artemis
+  password: artemis
+  # Used when artemis.enabled is false, e.g. tcp://broker.example:61616
+  externalUrl: ""
+
+sftp:
+  enabled: true
+  image: atmoz/sftp:alpine
+  user: venues
+  password: venues-pass
+  # Used when sftp.enabled is false: full Camel SFTP endpoint URI of the venues inbox.
+  externalUri: ""
+
+ingress:
+  enabled: false
+  className: ""
+  host: ticket-drop.local
+  annotations: {}
+  tls: []

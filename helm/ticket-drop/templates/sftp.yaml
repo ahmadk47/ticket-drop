@@ -1,0 +1,49 @@
+{{- if .Values.sftp.enabled }}
+{{- $name := printf "%s-sftp" (include "ticket-drop.name" .) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "ticket-drop.labels" . | nindent 4 }}
+    app.kubernetes.io/name: sftp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "ticket-drop.selector" (dict "root" $ "component" "sftp") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ticket-drop.labels" . | nindent 8 }}
+        app.kubernetes.io/name: sftp
+    spec:
+      containers:
+        - name: sftp
+          image: {{ .Values.sftp.image }}
+          # containerd (kind, most clusters) hands out a huge open-files limit; sshd then walks
+          # every possible descriptor before each SFTP session and the session never answers.
+          command: ["sh", "-c", "ulimit -n 65536 && exec /entrypoint"]
+          env:
+            - name: SFTP_USERS
+              valueFrom: { secretKeyRef: { name: {{ include "ticket-drop.name" . }}-credentials, key: sftp-users } }
+          ports:
+            - containerPort: 22
+          readinessProbe:
+            tcpSocket:
+              port: 22
+            periodSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "ticket-drop.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "ticket-drop.selector" (dict "root" $ "component" "sftp") | nindent 4 }}
+  ports:
+    - port: 22
+      targetPort: 22
+{{- end }}

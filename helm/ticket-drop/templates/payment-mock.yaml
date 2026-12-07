@@ -1,0 +1,59 @@
+{{- if .Values.paymentMock.enabled }}
+{{- $name := printf "%s-payment-mock" (include "ticket-drop.name" .) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "ticket-drop.labels" . | nindent 4 }}
+    app.kubernetes.io/name: payment-mock
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "ticket-drop.selector" (dict "root" $ "component" "payment-mock") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ticket-drop.labels" . | nindent 8 }}
+        app.kubernetes.io/name: payment-mock
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: payment-mock
+          image: {{ include "ticket-drop.image" (dict "root" $ "module" "payment-mock") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: 9090
+          env:
+            - name: ARTEMIS_URL
+              value: {{ include "ticket-drop.artemisUrl" . | quote }}
+            - name: ARTEMIS_USER
+              valueFrom: { secretKeyRef: { name: {{ include "ticket-drop.name" . }}-credentials, key: artemis-user } }
+            - name: ARTEMIS_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ include "ticket-drop.name" . }}-credentials, key: artemis-password } }
+          readinessProbe:
+            tcpSocket:
+              port: 9090
+            periodSeconds: 5
+          {{- with .Values.paymentMock.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "ticket-drop.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "ticket-drop.selector" (dict "root" $ "component" "payment-mock") | nindent 4 }}
+  ports:
+    - port: {{ .Values.paymentMock.service.port }}
+      targetPort: 9090
+{{- end }}

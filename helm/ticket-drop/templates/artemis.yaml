@@ -1,0 +1,48 @@
+{{- if .Values.artemis.enabled }}
+{{- $name := printf "%s-artemis" (include "ticket-drop.name" .) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "ticket-drop.labels" . | nindent 4 }}
+    app.kubernetes.io/name: artemis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "ticket-drop.selector" (dict "root" $ "component" "artemis") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "ticket-drop.labels" . | nindent 8 }}
+        app.kubernetes.io/name: artemis
+    spec:
+      containers:
+        - name: artemis
+          image: {{ .Values.artemis.image }}
+          ports:
+            - containerPort: 61616
+          env:
+            - name: ARTEMIS_USER
+              valueFrom: { secretKeyRef: { name: {{ include "ticket-drop.name" . }}-credentials, key: artemis-user } }
+            - name: ARTEMIS_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ include "ticket-drop.name" . }}-credentials, key: artemis-password } }
+          readinessProbe:
+            tcpSocket:
+              port: 61616
+            periodSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "ticket-drop.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "ticket-drop.selector" (dict "root" $ "component" "artemis") | nindent 4 }}
+  ports:
+    - port: 61616
+      targetPort: 61616
+{{- end }}

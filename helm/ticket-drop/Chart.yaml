@@ -1,0 +1,7 @@
+apiVersion: v2
+name: ticket-drop
+description: Ticket Drop backend with its payment mock, Postgres, Artemis and an SFTP venue inbox
+type: application
+# CI overrides both with the release tag (helm package --version/--app-version).
+version: 0.0.0
+appVersion: "1.0-SNAPSHOT"

@@ -1,0 +1,57 @@
+# Release asset: CI replaces __VERSION__ with the tag version (see the release-bundle job in ci.yml).
+name: ticketdrop-release
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ticketdrop
+      POSTGRES_USER: ticketdrop
+      POSTGRES_PASSWORD: ticketdrop
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ticketdrop", "-d", "ticketdrop"]
+      interval: 2s
+      retries: 30
+  artemis:
+    image: apache/activemq-artemis:2.31.2
+    environment:
+      ARTEMIS_USER: artemis
+      ARTEMIS_PASSWORD: artemis
+    ulimits:
+      nproc: 65535
+  sftp:
+    image: atmoz/sftp:alpine
+    command: venues:venues-pass:2001::inbound
+  liquibase:
+    image: ghcr.io/ahmadk47/ticket-drop-liquibase:__VERSION__
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ticketdrop
+      SPRING_DATASOURCE_USERNAME: ticketdrop
+      SPRING_DATASOURCE_PASSWORD: ticketdrop
+      SPRING_LIQUIBASE_CONTEXTS: dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+  payment-mock:
+    image: ghcr.io/ahmadk47/ticket-drop-payment-mock:__VERSION__
+    environment:
+      ARTEMIS_URL: tcp://artemis:61616
+    ports: ["9090:9090"]
+    depends_on: [artemis]
+    restart: on-failure
+  app:
+    image: ghcr.io/ahmadk47/ticket-drop-launcher:__VERSION__
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/ticketdrop
+      ARTEMIS_URL: tcp://artemis:61616
+      PAYMENT_PROVIDER_URL: http://payment-mock:9090/payments
+      VENUES_INBOUND_URI: sftp://sftp:22/inbound?username=venues&password=venues-pass&move=.done&moveFailed=.error&delay=5000&strictHostKeyChecking=no&useUserKnownHostsFile=false
+      TICKETS_OUTBOUND_DIR: /tmp/tickets
+    ports: ["8090:8090"]
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+      payment-mock:
+        condition: service_started
+      sftp:
+        condition: service_started
+    restart: on-failure

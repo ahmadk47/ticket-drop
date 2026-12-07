@@ -1,0 +1,14 @@
+Ticket Drop {{ .Values.image.tag | default .Chart.AppVersion }} is starting in namespace {{ .Release.Namespace }}.
+
+Wait for the backend (the first start runs the schema migration):
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "ticket-drop.name" . }}-backend
+
+{{- if .Values.ingress.enabled }}
+
+Then open http://{{ .Values.ingress.host }}/events
+{{- else }}
+
+Then reach it from your machine:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "ticket-drop.name" . }}-backend 8090:{{ .Values.app.service.port }}
+  curl localhost:8090/events
+{{- end }}
