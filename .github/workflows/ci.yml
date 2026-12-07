@@ -5,12 +5,23 @@ on:
     branches: [master]
     tags: ['v*']
   pull_request:
+  workflow_dispatch:
+    inputs:
+      run_load_tests:
+        description: Run the k6 load tests against the deployed stack
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  packages: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  #------------------------------------------
+  #-------------------BUILD------------------
   build:
     runs-on: ubuntu-latest
     steps:
@@ -26,6 +37,21 @@ jobs:
         with:
           name: ticket-drop-bin
           path: app/launcher/target/ticket-drop-*-bin.tar.gz
+      # Jars the deploy-stack action runs for the E2E and load test jobs.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ticket-drop-jars
+          retention-days: 1
+          path: |
+            app/launcher/target/launcher-*.jar
+            liquibase/target/liquibase-*-exec.jar
+            payment-mock/target/payment-mock-*.jar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          retention-days: 1
+          path: '**/target/surefire-reports/TEST-*.xml'
 
   ui:
     runs-on: ubuntu-latest
@@ -42,10 +68,109 @@ jobs:
       - run: npm ci
       - run: npx ng build
 
+  #------------------------------------------
+  #---------------TEST REPORT----------------
+  # Allure report built from the JUnit results of the build job, kept as a single html file.
+  allure-report:
+    needs: build
+    if: always() && needs.build.result != 'skipped'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-results
+          path: test-results
+      - name: Generate Allure report
+        run: |
+          mkdir -p allure-results
+          find test-results -name 'TEST-*.xml' -exec cp {} allure-results/ \;
+          curl -sLo allure.tgz https://github.com/allure-framework/allure2/releases/download/2.29.0/allure-2.29.0.tgz
+          tar -xzf allure.tgz
+          ./allure-2.29.0/bin/allure generate allure-results -o allure-report --clean --single-file
+      - uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report/index.html
+          retention-days: 7
+
+  #------------------------------------------
+  #-----------DEPLOY + E2E + LOG CHECK-------
+  # Deploys the stack on the runner, runs the E2E flows, then checks the process logs.
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy the stack
+        uses: ./.github/actions/deploy-stack
+      - name: E2E tests
+        run: bash .github/scripts/e2e.sh
+      - name: No seat is oversold
+        if: always()
+        run: |
+          OVERSOLD=$(docker exec -i ticketdrop-postgres psql -U ticketdrop -d ticketdrop -tA < k6/oversell_check.sql)
+          [ -z "$OVERSOLD" ] || { echo "oversold seats:"; echo "$OVERSOLD"; exit 1; }
+      - name: Check deployment logs
+        if: always()
+        continue-on-error: true
+        run: bash .github/scripts/check-logs.sh logs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-logs
+          path: logs/
+          retention-days: 7
+
+  #------------------------------------------
+  #---------------LOAD TESTS (k6)------------
+  # Runs on master and tags, or on demand through "Run workflow" with run_load_tests.
+  load-tests:
+    needs: build
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_load_tests)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy the stack
+        uses: ./.github/actions/deploy-stack
+      - uses: grafana/setup-k6-action@v1
+      - name: Flash sale (drop.js)
+        env:
+          PEAK_VUS: '100'
+        run: k6 run --summary-export k6-drop.json k6/drop.js
+      - name: Checkout flow (checkout.js)
+        if: always()
+        run: k6 run --summary-export k6-checkout.json k6/checkout.js
+      - name: No seat is oversold
+        if: always()
+        run: |
+          OVERSOLD=$(docker exec -i ticketdrop-postgres psql -U ticketdrop -d ticketdrop -tA < k6/oversell_check.sql)
+          [ -z "$OVERSOLD" ] || { echo "oversold seats:"; echo "$OVERSOLD"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-results
+          path: |
+            k6-*.json
+            logs/
+          retention-days: 7
+
+  #------------------------------------------
+  #------------------PUBLISH-----------------
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, ui]
+    needs: [build, ui, e2e]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -62,3 +187,45 @@ jobs:
           mvn -B deploy -DskipTests -Drevision=${REVISION#v} -s .github/maven-settings.xml
           mvn -B -pl app/launcher,liquibase,payment-mock jib:build -DskipTests -Drevision=${REVISION#v} \
             -Djib.to.auth.username=${{ github.actor }} -Djib.to.auth.password=${GITHUB_TOKEN}
+
+  #------------------------------------------
+  #-------------RELEASE ARTIFACTS------------
+  # GitHub release for the tag: the distribution tarball and a bundle with the
+  # load test scripts and the generated changelog.
+  release-bundle:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build the distribution for the tag
+        env:
+          REVISION: ${{ github.ref_name }}
+        run: mvn -B package -DskipTests -Drevision=${REVISION#v}
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "tag '$TAG' is not vX.Y.Z"; exit 1; }
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --generate-notes --title "$TAG"
+
+          BUNDLE="ticket-drop-${TAG}"
+          mkdir -p "${BUNDLE}/load-tests"
+          cp k6/*.js k6/*.sql k6/README.md "${BUNDLE}/load-tests/"
+          cp docker-compose.yml README.md "${BUNDLE}/"
+          gh release view "$TAG" --json body -q .body > "${BUNDLE}/CHANGELOG.md"
+          zip -qr "${BUNDLE}.zip" "${BUNDLE}"
+
+          gh release upload "$TAG" --clobber \
+            "${BUNDLE}.zip" \
+            app/launcher/target/ticket-drop-*-bin.tar.gz

@@ -1,0 +1,57 @@
+name: deploy-stack
+description: >
+  Deploy the whole stack on the runner (the GitHub counterpart of the cicd6 deploy job):
+  Postgres, Artemis and SFTP from docker-compose, the dev seed through the Liquibase jar,
+  then the payment mock and the backend from the jars the build job uploaded.
+  Process logs go to logs/*.log so later steps can check and upload them.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+
+    - uses: actions/download-artifact@v4
+      with:
+        name: ticket-drop-jars
+        path: .
+
+    - name: Start Postgres, Artemis and SFTP
+      shell: bash
+      run: |
+        docker compose up -d postgres artemis sftp
+        for i in $(seq 1 60); do
+          docker exec ticketdrop-postgres pg_isready -U ticketdrop -d ticketdrop >/dev/null 2>&1 && break
+          sleep 2
+        done
+        docker exec ticketdrop-postgres pg_isready -U ticketdrop -d ticketdrop
+        for i in $(seq 1 60); do
+          nc -z localhost 61616 && break
+          sleep 2
+        done
+        nc -z localhost 61616 || { echo "Artemis did not open 61616"; docker logs ticketdrop-artemis; exit 1; }
+
+    - name: Seed the database (Liquibase, dev context)
+      shell: bash
+      env:
+        SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5433/ticketdrop
+        SPRING_DATASOURCE_USERNAME: ticketdrop
+        SPRING_DATASOURCE_PASSWORD: ticketdrop
+        SPRING_LIQUIBASE_CONTEXTS: dev
+      run: java -jar liquibase/target/liquibase-*-exec.jar
+
+    - name: Start the payment mock and the backend
+      shell: bash
+      run: |
+        mkdir -p logs data/tickets/outbound
+        nohup java -jar payment-mock/target/payment-mock-*.jar > logs/payment-mock.log 2>&1 &
+        nohup java -jar app/launcher/target/launcher-*.jar > logs/backend.log 2>&1 &
+        for i in $(seq 1 90); do
+          curl -sf localhost:8090/events >/dev/null && curl -s -o /dev/null localhost:9090 && break
+          sleep 2
+        done
+        curl -sf localhost:8090/events >/dev/null || { echo "backend did not come up"; tail -n 200 logs/backend.log; exit 1; }
+        curl -s -o /dev/null localhost:9090 || { echo "payment mock did not come up"; tail -n 200 logs/payment-mock.log; exit 1; }
+        echo "stack is up: backend http://localhost:8090, payment mock http://localhost:9090"
